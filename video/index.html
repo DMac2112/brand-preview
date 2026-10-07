@@ -53,7 +53,7 @@
   .sheet li{padding:12px 0;border-top:1px solid #17191c22;font-size:clamp(16px,1.35vw,19px);line-height:1.4}
 
   /* 3 projects — white, under the drip line */
-  .projects{position:absolute;left:var(--g);right:var(--g);top:16vh;bottom:max(24px,6vh);margin:0 auto;max-width:1320px;
+  .projects{position:absolute;left:var(--g);right:var(--g);top:12vh;bottom:max(24px,6vh);margin:0 auto;max-width:1320px;
     display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:clamp(20px,3vw,56px);align-items:center;align-content:center}
   .shot{position:relative;aspect-ratio:16/10;border-radius:4px;overflow:hidden;background:#f1f1ef;box-shadow:0 1px 0 #0000000f,0 18px 40px -24px #2c313580}
   .shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
@@ -84,10 +84,14 @@
   .rail:hover span,.rail button:focus-visible span{opacity:1}
   body.dark .rail button{color:#d9dcde}
 
+  /* Film / 3D switch */
+  .mode{position:fixed;z-index:4;top:max(12px,env(safe-area-inset-top));right:clamp(10px,2vw,28px);display:flex;gap:2px;padding:3px;border-radius:4px;background:var(--paper);font-size:14px;box-shadow:0 2px 10px -4px #0005}
+  .mode a{padding:6px 11px;border-radius:2px;text-decoration:none;color:var(--soft)}
+  .mode a[aria-current]{background:var(--ink);color:var(--paper)}
+
   @media (max-width:760px){
     .stage video{object-position:68% 50%}
     .hero{top:max(40px,env(safe-area-inset-top));transform:none;max-width:none;right:var(--g)}
-    .film{--lift:-23%}
     .projects{top:14vh;align-content:center;grid-template-columns:1fr;gap:16px;overflow:auto}
     .info .desc{font-size:16px}
     .end{left:var(--g);text-align:left;top:24px}
@@ -152,6 +156,8 @@
   </section>
 </main>
 
+<nav class="mode" aria-label="Wersja animacji"><a href="./" aria-current="page">Film</a><a href="../3d/" id="other">3D</a></nav>
+
 <nav class="rail" aria-label="Sekcje">
   <button data-go="0" aria-current="true"><span>Start</span></button>
   <button data-go="1"><span>Co robię</span></button>
@@ -171,6 +177,13 @@
   var rail = [].slice.call(document.querySelectorAll('.rail button'));
   var at = 0, busy = false, queue = null, shown = fwd[0];
   var stage = document.getElementById('stage');
+  /* The drip band's top edge sits at 25% of the clip frame. Lift the film so that edge
+     lands just above the screen top, leaving only the band's underside and drips visible. */
+  function fitLift(){
+    var vw = innerWidth, vh = innerHeight, h = Math.max(vh, vw * 9 / 16), off = (vh - h) / 2;
+    stage.querySelector('.film').style.setProperty('--lift', (-(off + 0.25 * h) - 0.014 * h).toFixed(1) + 'px');
+  }
+  fitLift(); addEventListener('resize', fitLift);
 
   function seek(v, t){
     return new Promise(function(res){
@@ -209,6 +222,7 @@
     });
     rail.forEach(function(b, k){ b.setAttribute('aria-current', k === i ? 'true' : 'false'); });
     document.body.classList.toggle('dark', i === 1);
+    if (i >= 0) document.getElementById('other').href = '../3d/?s=' + i;
   }
 
   function step(dir){
@@ -283,7 +297,10 @@
   document.getElementById('next').onclick = function(){ slide(1); };
   render();
 
-  rest(0);
+  /* ?s=N opens on screen N (used by the Film / 3D switch) */
+  at = Math.max(0, Math.min(LAST, parseInt(new URLSearchParams(location.search).get('s'), 10) || 0));
+  stage.style.setProperty('--lt', '0s'); stage.classList.toggle('lift', at === 2);
+  setScreen(at, 0); rest(at);
 })();
 </script>
 </body>
