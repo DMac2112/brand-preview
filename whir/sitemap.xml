@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Put at the ROOT of the real domain (https://whir.pl/sitemap.xml) at launch.
+     Updated for the Cloudflare Pages production deployment. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://whir.pl/</loc>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://whir.pl/polityka-prywatnosci.html</loc>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://whir.pl/cookies.html</loc>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+</urlset>
