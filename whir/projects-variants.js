@@ -17,10 +17,11 @@
 
   function appendLink(parent, project) {
     if (!project.url) return;
-    var link = element('a', 'pv-link', 'Zobacz stronę');
+    var link = element('a', 'pv-link', project.linkLabel || 'Zobacz stronę');
     link.href = project.url;
     link.target = '_blank';
     link.rel = 'noopener';
+    link.setAttribute('aria-label', link.textContent + ': ' + project.label + ' (otwiera się w nowej karcie)');
     parent.appendChild(link);
   }
 
