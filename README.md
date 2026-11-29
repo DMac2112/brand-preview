@@ -10,7 +10,7 @@ Liquid-chrome brand-site prototype. Live: https://dmac2112.github.io/brand-previ
 
 Live: https://whir.pl/ . Served by the Cloudflare Worker `whir-pl` (static assets, `wrangler.jsonc`).
 
-- **Files:** the published site is `whir/` (HTML, `_headers`, `_redirects`, `404.html`, `img/`, `fonts/`, `vendor/`). Keep notes like this one outside `whir/`, since everything in it is public.
+- **Files:** the published site is `whir/` (HTML, `_headers`, `_redirects`, `404.html`, `img/`, `fonts/`, `vendor/`, `travellers/`; its `README.md` is excluded from upload by `whir/.assetsignore`). Keep notes like this one outside `whir/`, since everything in it is public.
 - **Local preview:** `npx -y wrangler@4 dev` (`python3 -m http.server` does not resolve extensionless links, `_redirects` or `_headers`).
 - **Deploy:** `npx -y wrangler@4 deploy` from the repo root.
 - **Caching:** HTML, CSS and JS are `max-age=0, must-revalidate`. `/fonts/*` is cached 1 year immutable, so a changed font needs a new file name. `/img/*` is cached 7 days. `/vendor/*` 30 days.
