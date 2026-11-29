@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nie ma takiej strony — Dominik Machowiak</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F7F8F9">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/instrument-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <script>try{if(localStorage.getItem('dm-theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
+  <link rel="stylesheet" href="/legal.css">
+  <style>
+    /* The route that every page of this site follows stops short here: it has nowhere to arrive. */
+    .lost{padding-bottom:0}
+    .lost::before{bottom:auto;height:96px}
+    .lost::after{display:none}
+    .lost .num{margin-top:26px;font-size:clamp(22px,2.4vw,30px);font-weight:600;font-stretch:85%;font-variation-settings:"wdth" 85;color:var(--steel-text);letter-spacing:.02em}
+    .lost .back{margin-top:40px;font-size:clamp(20px,1.7vw,23px);font-weight:500}
+    .lost-wrap{min-height:calc(100vh - 150px);min-height:calc(100svh - 150px);display:flex;flex-direction:column}
+    .lost-wrap .doc{flex:1}
+    @media (max-width:760px){.lost::before{height:80px}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#tresc">Przejdź do treści</a>
+  <header class="top">
+    <a class="top-name" href="/">Dominik Machowiak</a>
+    <button class="theme" type="button" aria-label="Włącz tryb ciemny" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 16.4A8.5 8.5 0 0 1 7.6 4.5 8.5 8.5 0 1 0 19.5 16.4Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1"/></svg></button>
+  </header>
+
+  <div class="lost-wrap">
+    <main class="doc lost" id="tresc" tabindex="-1">
+      <svg class="route-in" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0C100 62 0 38 0 100"/></svg>
+      <div class="doc-head">
+        <h1>Nie ma takiej strony</h1>
+        <p class="num" aria-hidden="true">404</p>
+        <p class="back"><a href="/">Wróć na stronę główną</a></p>
+      </div>
+    </main>
+  </div>
+
+  <footer class="site-foot">
+    <p>© <span data-year>2026</span> Dominik Machowiak</p>
+  </footer>
+  <script defer src="/legal.js"></script>
+</body>
+</html>

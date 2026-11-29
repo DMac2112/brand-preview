@@ -7,5 +7,5 @@
     { "pattern": "whir.pl", "custom_domain": true },
     { "pattern": "www.whir.pl", "custom_domain": true }
   ],
-  "assets": { "directory": "./whir" }
+  "assets": { "directory": "./whir", "not_found_handling": "404-page" }
 }
