@@ -1,4 +1,3 @@
-# Put this file at the ROOT of the real domain (https://whir.pl/robots.txt) at launch.
 User-agent: *
 Allow: /
 

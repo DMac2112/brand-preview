@@ -1,0 +1,4 @@
+# not part of the public site
+.assetsignore
+*.md
+.DS_Store
