@@ -129,11 +129,6 @@
     @media(max-width:760px){body{font-size:17px;line-height:1.5}.top-bar{height:92px}.top-name{top:17px;left:16px;font-size:13px}.theme{top:14px;left:179px;width:29px;height:29px}.drop{width:120px;height:120px}section{padding:110px 16px 100px 57px;min-height:0}.hero{height:auto;min-height:760px;align-items:center;padding-top:150px}.hero .lead{margin-top:35px}.hero .hint{margin-top:55px}.hero .path-point,.services .path-point,.example .path-point,.example-step .path-point,.process .path-point,.projects .path-point{left:24px}.services .section-inner,.process .section-inner{margin:0;max-width:none}.services{padding-top:120px;padding-bottom:140px}.service{padding:22px 0}.service h3{font-size:29px}.example{padding-bottom:100px}.example>.path-point{top:180px}.example h2,.example .example-label{margin-left:0}.example-step{height:300px}.step-art{left:106px;top:100px;width:170px;height:130px}.step-art svg{width:170px;height:130px}.step-caption,.example-step:nth-of-type(odd) .step-caption,.example-step:nth-of-type(even) .step-caption{left:4px;right:auto;top:205px;transform:none;width:calc(100% - 8px);max-width:300px}.step-caption strong{margin-bottom:4px}.step-caption p{font-size:21px}.example-step .path-point{top:100px}.process{padding-top:110px;padding-bottom:150px}.projects{padding-left:0;padding-right:0;padding-bottom:140px}.projects h2{margin-left:57px}.projects .path-point{top:80px}.projects .path-point.route-gutter{top:auto}.project-row{padding-left:57px;padding-right:16px;gap:14px}.project{flex-basis:78vw}.project h3{font-size:19px}.nojs-projects{padding:0 16px 0 57px}.contact{min-height:630px}.contact .section-inner{padding-left:0}.contact-button{font-size:17px}.contact-button .path-point{left:0}.section-nav{display:none}.mobile-index{display:block;position:absolute;z-index:25;top:12px;right:16px}.index-toggle{padding:9px 15px;border:1px solid var(--steel);background:var(--bg);color:var(--ink);font-size:14px}.index-list{display:none;position:absolute;top:42px;right:0;min-width:190px;padding:8px;background:var(--bg);border:1px solid var(--steel)}.mobile-index.open .index-list{display:grid;gap:2px}.index-list button{display:block;width:100%;text-align:left;padding:8px;border:0;background:transparent;color:var(--ink);font-size:15px}.index-list button[aria-current="true"]{background:var(--mist)}}
     @media(max-width:760px){.site-foot{padding:24px 16px 84px;gap:8px 24px}.drop{width:48px;height:48px}section{padding-right:72px;overflow-wrap:anywhere}.project-row{padding-right:72px}.project{flex-basis:min(78vw,calc(100vw - 129px))}.contact-button{max-width:100%;padding-right:12px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:0s!important}.drop{will-change:auto}}
-    .copy-switch{position:absolute;top:12px;right:24px;min-height:36px;padding:0 12px;border:1px solid var(--steel);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
-    .copy-switch[hidden]{display:none}
-    .copy-switch:hover{border-color:var(--ink)}
-    .copy-switch:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-    @media(max-width:760px){.copy-switch{top:48px;left:16px;right:auto;min-height:34px}}
     /* vendor/lenis.css, inlined to avoid a render-blocking request */
     html.lenis,html.lenis body{height:auto;} .lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip;} .lenis [data-lenis-prevent],.lenis [data-lenis-prevent-wheel],.lenis [data-lenis-prevent-touch],.lenis [data-lenis-prevent-vertical],.lenis [data-lenis-prevent-horizontal]{overscroll-behavior:contain;} .lenis.lenis-smooth iframe{pointer-events:none;} .lenis.lenis-autoToggle{transition-property:overflow;transition-duration:1ms;transition-behavior:allow-discrete;}
   </style>
@@ -143,7 +138,6 @@
   <header class="top-bar">
   <a class="top-name" href="#start">Dominik Machowiak</a>
   <button class="theme" type="button" aria-label="Włącz tryb ciemny" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 16.4A8.5 8.5 0 0 1 7.6 4.5 8.5 8.5 0 1 0 19.5 16.4Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1"/></svg></button>
-  <button class="copy-switch" type="button" hidden>Pokaż oryginalny tekst</button>
   <div class="mobile-index"><button class="index-toggle" type="button" aria-expanded="false" aria-controls="index-list">Spis</button><nav class="index-list" id="index-list" aria-label="Spis sekcji">
     <button type="button" data-go="0" aria-current="true">Start</button><button type="button" data-go="1">Co robię</button><button type="button" data-go="2">Realizacje</button><button type="button" data-go="3">Porozmawiajmy</button>
   </nav></div>
@@ -194,12 +188,6 @@
     <p>© <span data-year>2026</span> Dominik Machowiak</p>
     <nav aria-label="Informacje prawne"><a href="/polityka-prywatnosci">Polityka prywatności</a></nav>
   </footer>
-  <template id="original-home-copy">
-<p class="lead">Pomagam też w&nbsp;marketingu i&nbsp;automatyzacji pracy w&nbsp;firmie. Przygotowuję zdjęcia, filmy&nbsp;i&nbsp;teksty.</p>
-<p class="intro">Jeśli coś z&nbsp;tego może Ci się przydać, chętnie porozmawiam.</p>
-<div class="service-list"><div class="service"><h3>Strony internetowe</h3><p>Prosta, szybka strona, która dobrze działa też na telefonie. Klient od razu widzi, czym się zajmujesz i&nbsp;jak się z&nbsp;Tobą skontaktować. Zajmę się wszystkim, od pierwszego szkicu po&nbsp;uruchomienie.</p></div><div class="service"><h3>Marketing</h3><p>Pomogę w&nbsp;tym, żeby łatwiej było Cię znaleźć w&nbsp;internecie. Spokojnie, krok po kroku, bez obiecywania&nbsp;cudów.</p></div><div class="service"><h3>Automatyzacja pracy</h3><p>To, co powtarzasz każdego dnia&nbsp;— potwierdzenia, przypomnienia, faktury, zapisy&nbsp;— może dziać się samo. Ty masz wtedy więcej czasu na swoją&nbsp;pracę.</p></div><div class="service"><h3>Zdjęcia, filmy, teksty</h3><p>Na stronę i&nbsp;do mediów społecznościowych. Zdjęcia i&nbsp;filmy, które pokazują Twoją prawdziwą pracę, oraz teksty pisane prostym&nbsp;językiem.</p></div></div>
-<p class="body-copy">Napisz, czym się zajmujesz i&nbsp;w&nbsp;czym mógłbym pomóc. Nie&nbsp;musisz mieć gotowego planu. Odpiszę i&nbsp;razem zastanowimy się, co warto zrobić.</p>
-  </template>
   <div class="cut" aria-hidden="true"></div>
   <script defer src="travellers/manifest.js"></script>
   <script defer src="travellers/registry.js"></script>
@@ -324,31 +312,6 @@
     }
     ['scroll','wheel','touchstart','touchmove','pointermove','pointerdown','keydown'].forEach(function(n){window.addEventListener(n,wake,{passive:true});});
     window.addEventListener('resize',measure,{passive:true});window.addEventListener('load',measure,{once:true});if(document.fonts)document.fonts.ready.then(measure);document.addEventListener('visibilitychange',function(){drawNeeded=true;lastFrame=0;wake();});measure();wake();
-    if (location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
-      var copySwitch = document.querySelector('.copy-switch');
-      var originalCopy = document.getElementById('original-home-copy').content;
-      var copySections = ['.lead', '.intro', '.service-list', '.contact .body-copy'].map(function (selector) {
-        var current = document.querySelector(selector);
-        return {
-          current: current,
-          revised: current.cloneNode(true),
-          original: originalCopy.querySelector('.' + current.className)
-        };
-      });
-      var showingOriginal = false;
-      copySwitch.hidden = false;
-      copySwitch.addEventListener('click', function () {
-        showingOriginal = !showingOriginal;
-        copySections.forEach(function (section) {
-          var next = (showingOriginal ? section.original : section.revised).cloneNode(true);
-          section.current.replaceWith(next);
-          section.current = next;
-        });
-        copySwitch.textContent = showingOriginal ? 'Pokaż nowy tekst' : 'Pokaż oryginalny tekst';
-        measure();
-        wake();
-      });
-    }
     window.__v6measure=measure;
     var pInit=null;
     renderProjects(pInit||'grid',false);

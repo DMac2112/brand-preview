@@ -47,23 +47,4 @@
       if (target) io.observe(target);
     });
   }
-
-  // Unused since cookies.html was removed (no page has [data-clear-storage]); queued for removal
-  var clear = document.querySelector('[data-clear-storage]');
-  var status = document.querySelector('[data-clear-status]');
-  if (clear && status) clear.addEventListener('click', function () {
-    var removed = 0;
-    [['localStorage', ['dm-theme', 'dm-v6-g', 'dm-v6-p', 'v7-theme', 'v9-theme', 'v10-theme', 'dm-v8-theme', 'dm-v11-dark']], ['sessionStorage', ['dm-archive']]].forEach(function (pair) {
-      try {
-        var store = window[pair[0]];
-        pair[1].forEach(function (key) { if (store.getItem(key) !== null) { store.removeItem(key); removed++; } });
-      } catch (e) {}
-    });
-    root.dataset.theme = 'light';
-    syncTheme();
-    status.textContent = removed
-      ? 'Usunięto zapisane ustawienia tej strony. Strona wróciła do trybu jasnego.'
-      : 'Ta przeglądarka nie miała zapisanych ustawień tej strony.';
-    status.classList.add('done');
-  });
 })();
