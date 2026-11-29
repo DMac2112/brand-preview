@@ -1,5 +1,5 @@
-/* V6 legal pages: theme switch (same localStorage key as the main page), current year,
-   section index highlight, and the "clear saved settings" button on cookies.html. No network, no cookies. */
+/* V6 legal page (polityka-prywatnosci.html) and 404.html: theme switch (same localStorage key as the main page),
+   current year and section index highlight. No network, no cookies. */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -48,7 +48,7 @@
     });
   }
 
-  // cookies.html: remove everything this site saved in this browser
+  // Unused since cookies.html was removed (no page has [data-clear-storage]); queued for removal
   var clear = document.querySelector('[data-clear-storage]');
   var status = document.querySelector('[data-clear-status]');
   if (clear && status) clear.addEventListener('click', function () {
