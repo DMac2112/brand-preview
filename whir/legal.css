@@ -76,13 +76,6 @@ th,td{text-align:left;vertical-align:top;padding:12px 16px 12px 0;border-bottom:
 thead th{font-weight:600;border-bottom-color:var(--steel)}
 td code,p code{font-family:inherit;font-weight:600;background:var(--mist);padding:0 .3em}
 
-/* clear-storage control */
-.action{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:22px}
-.button{display:inline-flex;align-items:center;min-height:52px;padding:12px 22px;border:0;background:var(--ink);color:var(--bg);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
-.button:hover{background:var(--steel-text)}
-.status{font-size:16px;color:var(--steel-text)}
-.status.done{color:var(--ink)}
-
 /* section index */
 .index{grid-area:index;align-self:start;position:sticky;top:32px;margin-top:6px;font-size:15px;line-height:1.35}
 .index p{font-weight:600;margin-bottom:12px}
