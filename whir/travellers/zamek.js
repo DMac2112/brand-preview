@@ -4,11 +4,35 @@
    The slider is drawn like the page's step-art: ink outline, mist body, light bridge, an ink pull tab with
    an eye and a slot. The slider is locked to the route tangent; the tab hangs by gravity (screen-down),
    trails with scroll speed, and is grabbed toward the pointer when it comes within ~250 px.
-   Teeth are static geometry built once per relayout, split into ~160 px chunks (≈ 2 nodes each). Chunks fully
+   Teeth are static geometry built once per relayout, split into chunks of at most 160 px that also end once the
+   tangent has turned ~45 degrees (planChunks), so a half-plane through the slider never reaches another arm of the
+   same chunk, even on a serpentine or a small loop. Chunks fully
    behind / ahead are toggled with display; only the chunk under the slider is cut by two half-plane clips whose
    transforms are moved with SVGTransform objects (no strings per frame). Idle = early return. */
 (function (window, document) {
   'use strict';
+  var CHUNK = 160;        // max route length per teeth chunk
+  var MAX_TURN = 45 * Math.PI / 180;   // max cumulative absolute tangent turn per chunk
+
+  // Pure: chunk boundaries (route lengths) from unit tangent samples TX/TY (n samples, spacing st).
+  // A chunk ends at maxLen or when its cumulative |turn| passes maxTurn, whichever comes first.
+  function planChunks(TX, TY, n, st, maxLen, maxTurn) {
+    var b = [0], turn = 0, start = 0, total = (n - 1) * st;
+    for (var i = 1; i < n; i++) {
+      var d = Math.atan2(TX[i - 1] * TY[i] - TY[i - 1] * TX[i], TX[i - 1] * TX[i] + TY[i - 1] * TY[i]);
+      d = d < 0 ? -d : d;
+      var u = i * st;
+      if (u - start >= maxLen || turn + d > maxTurn) {
+        // cut before the step that would break the budget (at least one step per chunk)
+        var cu = turn + d > maxTurn && i > 1 && (i - 1) * st > start + 1e-6 ? (i - 1) * st : u;
+        if (cu < total - 1e-6) { b.push(cu); start = cu; turn = 0; if (cu === u) continue; }
+      }
+      turn += d;
+    }
+    b.push(total);
+    return b;
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = { planChunks: planChunks, CHUNK: CHUNK, MAX_TURN: MAX_TURN };
   if (!window.Travellers) return;
   var NS = 'http://www.w3.org/2000/svg';
   var DEG = 180 / Math.PI;
@@ -26,7 +50,6 @@
   var PIVOT_Y = -3;       // where the tab hangs from (on the bridge)
   var SPLIT_Y = -6;       // where closed turns into open, hidden under the wide rear of the body
 
-  var CHUNK = 160;        // route length per teeth chunk
   var SSTEP = 2;          // route sampling step (px)
   var R_OUT = 250, R_IN = 50;
   var KV = 0.8;           // how far scroll speed swings the tab
@@ -90,7 +113,7 @@
     // ---------- route samples + teeth (in the layer) ----------
     var N = 0, SX = null, SY = null, TX = null, TY = null, total = 0;
     var Q = { x: 0, y: 0, tx: 0, ty: 1 }, Q2 = { x: 0, y: 0, tx: 0, ty: 1 };
-    var lroot = null, chunks = [], clipAT = null, clipAR = null, clipBT = null, clipBR = null;
+    var lroot = null, chunks = [], bounds = [0, 1], clipAT = null, clipAR = null, clipBT = null, clipBR = null;
     var routeHidden = false;
 
     function buildSamples() {
@@ -136,13 +159,17 @@
       function ctf(node) { var t = env.routeSvg.createSVGTransform(); node.transform.baseVal.appendItem(t); return t; }
       clipAT = ctf(ca); clipAR = ctf(ca); clipBT = ctf(cb); clipBR = ctf(cb);
 
-      var T = total, P = C.P, half = C.tl / 2, nCh = Math.max(1, Math.ceil(T / CHUNK)), k, side, u;
+      var T = total, P = C.P, half = C.tl / 2, k, side, u;
+      bounds = planChunks(TX, TY, N, sstep, CHUNK, MAX_TURN);
+      var nCh = bounds.length - 1, ci;
       var cl = [], op = [], cd = [];
       for (k = 0; k < nCh; k++) { cl.push([]); op.push([]); cd.push([]); }
       for (side = -1; side <= 1; side += 2) {
+        ci = 0;
         for (u = P * (side < 0 ? 0.25 : 0.75); u < T; u += P) {
           sampleAt(u, Q);
-          var nx = -Q.ty, ny = Q.tx, kk = (u / CHUNK) | 0; if (kk >= nCh) kk = nCh - 1;
+          while (ci < nCh - 1 && u >= bounds[ci + 1]) ci++;
+          var nx = -Q.ty, ny = Q.tx, kk = ci;
           var vx = r2(nx * C.tl), vy = r2(ny * C.tl), o = side * C.co - half;
           cl[kk].push('M' + r1(Q.x + nx * o) + ' ' + r1(Q.y + ny * o) + 'l' + vx + ' ' + vy);
           o = side * C.oo - half;
@@ -151,7 +178,7 @@
         // tape edge: a thin cord through the outer ends of the opened teeth
         var ko = side * (C.oo + half);
         for (k = 0; k < nCh; k++) {
-          var a = k * CHUNK, b = Math.min(T, a + CHUNK), parts = cd[k], first = true;
+          var a = bounds[k], b = bounds[k + 1], parts = cd[k], first = true;
           for (u = a; ; u += 4) {
             if (u > b) u = b;
             sampleAt(u, Q);
@@ -170,7 +197,7 @@
         make('path', { 'class': 'zp-k', d: cd[k].join(''), style: sCord }, go);
         make('path', { 'class': 'zp-o', d: op[k].join('') || 'M0 0', style: sTooth }, go);
         pc.setAttribute('display', 'none'); go.setAttribute('display', 'none');
-        chunks.push({ c: pc, o: go, st: 0 });
+        chunks.push({ c: pc, o: go, st: 0, a: bounds[k], b: bounds[k + 1] });
       }
       layer.appendChild(lroot);
       if (!routeHidden) { env.routePath.style.opacity = '0'; routeHidden = true; }
@@ -188,7 +215,7 @@
     }
     function updateChunks(split) {
       for (var k = 0; k < chunks.length; k++) {
-        var a = k * CHUNK, st = a + CHUNK <= split ? BEHIND : a >= split ? AHEAD : NEAR;
+        var ck = chunks[k], st = ck.b <= split ? BEHIND : ck.a >= split ? AHEAD : NEAR;
         if (st !== chunks[k].st) applyChunk(chunks[k], st);
       }
     }
@@ -317,4 +344,4 @@
       }
     };
   });
-})(window, document);
+})(typeof window !== 'undefined' ? window : {}, typeof document !== 'undefined' ? document : {});
