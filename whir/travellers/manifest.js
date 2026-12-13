@@ -1,5 +1,5 @@
 /* The 20 route graphics, in display order. Labels identify each route graphic. */
-window.TRAVELLERS_VERSION = 1;
+window.TRAVELLERS_VERSION = 2;
 window.TRAVELLERS = [
   { id: 'pion', label: 'Pion', file: 'pion.js' },
   { id: 'karetka', label: 'Kursor tekstowy', file: 'karetka.js' },

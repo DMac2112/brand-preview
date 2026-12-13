@@ -160,7 +160,13 @@
       clipAT = ctf(ca); clipAR = ctf(ca); clipBT = ctf(cb); clipBR = ctf(cb);
 
       var T = total, P = C.P, half = C.tl / 2, k, side, u;
-      bounds = planChunks(TX, TY, N, sstep, CHUNK, MAX_TURN);
+      if (small) bounds = planChunks(TX, TY, N, sstep, CHUNK, MAX_TURN);
+      else {
+        // Preserve the desktop tape's exact 160px seams and 4px cord samples.
+        bounds = [0];
+        for (u = CHUNK; u < T; u += CHUNK) bounds.push(u);
+        bounds.push(T);
+      }
       var nCh = bounds.length - 1, ci;
       var cl = [], op = [], cd = [];
       for (k = 0; k < nCh; k++) { cl.push([]); op.push([]); cd.push([]); }
