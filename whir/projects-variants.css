@@ -100,6 +100,14 @@
 .pv.pv-grid .pv-caption { margin-top: 20px; border-top: 1px solid var(--steel); }
 .pv.pv-grid .pv-card-text .pv-caption { padding-top: 12px; }
 .pv.pv-grid .pv-card-text .pv-caption .pv-status { margin-top: 0; }
+/* Three projects. Wide screens: one row of three. 761-1100px: two columns, and the third card spans the row with its text beside the image. */
+@media (min-width: 1101px) {
+  .pv.pv-grid:has(> .pv-card:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .pv.pv-grid > .pv-card:nth-child(3):last-child { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
+  .pv.pv-grid > .pv-card:nth-child(3):last-child .pv-caption { margin-top: 0; }
+}
 
 /* Bento, 7 items. Spans are columns x rows, positions explicitly close the board.
    Desktop: [4x2, 2x2, 2x1, 3x1, 2x1, 3x1, 2x1].
