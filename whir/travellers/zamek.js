@@ -32,7 +32,91 @@
     b.push(total);
     return b;
   }
-  if (typeof module !== 'undefined' && module.exports) module.exports = { planChunks: planChunks, CHUNK: CHUNK, MAX_TURN: MAX_TURN };
+  // Flatten each segment once. Walk its cumulative length table in order, never
+  // restarting at the first bend for each 2px sample. Unknown syntax uses SVG.
+  function sampleRoute(d, X, Y) {
+    if (!d || !/^\s*M/.test(d)) return false;
+    var token = /\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/y;
+    var x = 0, y = 0, mx, my, cmd, length = 0, segments = [];
+    function number() {
+      var m = token.exec(d);
+      if (!m || !Number.isFinite(+m[0])) throw new Error('Invalid coordinate');
+      return +m[0];
+    }
+    function segment(endX, endY, steps, point) {
+      var table = [[length, x, y]];
+      for (var k = 1; k <= steps; k++) {
+        var p = k === steps ? [endX, endY] : point(k / steps);
+        length += Math.hypot(p[0] - x, p[1] - y);
+        x = p[0]; y = p[1];
+        table.push([length, x, y]);
+      }
+      if (length > table[0][0]) segments.push(table);
+    }
+    // SVG endpoint-to-centre conversion in the ellipse's unit circle.
+    function arc(rx, ry, angle, large, sweep, ex, ey) {
+      if (rx < 0 || ry < 0 || (large !== 0 && large !== 1) || (sweep !== 0 && sweep !== 1))
+        throw new Error('Invalid arc');
+      if (!rx || !ry || (x === ex && y === ey)) return segment(ex, ey, 1);
+      var phi = angle * Math.PI / 180, c = Math.cos(phi), s = Math.sin(phi);
+      var dx = (x - ex) / 2, dy = (y - ey) / 2;
+      var u = (c * dx + s * dy) / rx, v = (c * dy - s * dx) / ry;
+      var scale = Math.max(1, Math.hypot(u, v));
+      rx *= scale; ry *= scale; u /= scale; v /= scale;
+      var h = (large === sweep ? -1 : 1) * Math.sqrt(Math.max(0, 1 / (u*u + v*v) - 1));
+      var cx = h * v, cy = -h * u, start = Math.atan2(v - cy, u - cx);
+      var turn = Math.atan2(-v - cy, -u - cx) - start;
+      if (sweep && turn < 0) turn += 2 * Math.PI;
+      if (!sweep && turn > 0) turn -= 2 * Math.PI;
+      var midX = (x + ex) / 2, midY = (y + ey) / 2;
+      segment(ex, ey, 256, function (t) {
+        var a = start + t * turn, px = rx * (cx + Math.cos(a)), py = ry * (cy + Math.sin(a));
+        return [midX + c * px - s * py, midY + s * px + c * py];
+      });
+    }
+    try {
+      // Only commas between numbers are separators. Sticky matching rejects gaps.
+      d = d.trim().replace(/(\d)\s*,\s*(?=[+\d.-])/g, '$1 ').replace(/\s+/g, ' ');
+      while (token.lastIndex < d.length) {
+        if (d[token.lastIndex] === ' ') token.lastIndex++;
+        if (/[MLHVQACZ]/.test(d[token.lastIndex])) cmd = d[token.lastIndex++];
+        if (cmd === 'M') { mx = x = number(); my = y = number(); cmd = 'L'; }
+        else if (cmd === 'Z') { segment(mx, my, 1); cmd = null; }
+        else if (cmd === 'L') segment(number(), number(), 1);
+        else if (cmd === 'H') segment(number(), y, 1);
+        else if (cmd === 'V') segment(x, number(), 1);
+        else if (cmd === 'A') arc(number(), number(), number(), number(), number(), number(), number());
+        else if (cmd === 'Q' || cmd === 'C') {
+          var ax = x, ay = y, bx = number(), by = number(), cx = number(), cy = number();
+          var cubic = cmd === 'C', ex = cubic ? number() : cx, ey = cubic ? number() : cy;
+          segment(ex, ey, 128, function (t) {
+            var r = 1 - t;
+            if (!cubic) return [r*r*ax + 2*r*t*bx + t*t*ex, r*r*ay + 2*r*t*by + t*t*ey];
+            return [r*r*r*ax + 3*r*r*t*bx + 3*r*t*t*cx + t*t*t*ex,
+                    r*r*r*ay + 3*r*r*t*by + 3*r*t*t*cy + t*t*t*ey];
+          });
+        } else return false;
+      }
+    } catch (e) { return false; }
+    if (!segments.length || !Number.isFinite(length)) return false;
+    var i = 0;
+    for (var j = 0; j < segments.length; j++) {
+      var table = segments[j];
+      for (var k = 1; k < table.length; k++) {
+        var a = table[k - 1], b = table[k];
+        if (a[0] === b[0]) continue;
+        while (i < X.length) {
+          var distance = length * (i / (X.length - 1));
+          if (distance > b[0]) break;
+          var f = (distance - a[0]) / (b[0] - a[0]);
+          X[i] = a[1] + f * (b[1] - a[1]); Y[i] = a[2] + f * (b[2] - a[2]);
+          i++;
+        }
+      }
+    }
+    return i === X.length;
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = { sampleRoute: sampleRoute, planChunks: planChunks, CHUNK: CHUNK, MAX_TURN: MAX_TURN };
   if (!window.Travellers) return;
   var NS = 'http://www.w3.org/2000/svg';
   var DEG = 180 / Math.PI;
@@ -116,12 +200,13 @@
     var lroot = null, chunks = [], bounds = [0, 1], clipAT = null, clipAR = null, clipBT = null, clipBR = null;
     var routeHidden = false;
 
-    function buildSamples() {
-      total = env.total() || 0;
+    function buildSamples(d) {
       if (!(total > 1)) { N = 0; return false; }
       var n = Math.ceil(total / SSTEP) + 1, st = total / (n - 1), path = env.routePath;
       SX = new Float64Array(n); SY = new Float64Array(n); TX = new Float64Array(n); TY = new Float64Array(n);
-      for (var i = 0; i < n; i++) { var p = path.getPointAtLength(i * st); SX[i] = p.x; SY[i] = p.y; }
+      if (!small || !sampleRoute(d, SX, SY)) {
+        for (var i = 0; i < n; i++) { var p = path.getPointAtLength(i * st); SX[i] = p.x; SY[i] = p.y; }
+      }
       var ltx = 0, lty = 1;
       for (var j = 0; j < n; j++) {
         var a = j > 0 ? j - 1 : 0, b = j < n - 1 ? j + 1 : n - 1;
@@ -281,10 +366,17 @@
 
     // ---------- relayout ----------
     var relayoutTimer = 0, geomDirty = true, sleeping = false, lastLen = NaN, lastPx = null, lastPy = null;
+    var builtD = null, builtSmall;
     function rebuild() {
       relayoutTimer = 0;
       try {
-        buildSamples(); buildTeeth();
+        var d = env.routePath.getAttribute('d'), nextTotal = env.total() || 0;
+        if (N >= 2 && d && d === builtD && nextTotal === total && small === builtSmall &&
+            lroot && lroot.parentNode === env.layer) return;
+        builtD = null;
+        total = nextTotal;
+        buildSamples(d); buildTeeth();
+        builtD = d; builtSmall = small;
       } catch (e) {
         try { if (lroot && lroot.parentNode) lroot.parentNode.removeChild(lroot); } catch (e2) {}
         chunks = []; env.routePath.style.opacity = ''; routeHidden = false;
