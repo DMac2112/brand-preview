@@ -2,8 +2,8 @@
 window.PROTO_PROJECTS = [
   {
     "label": "RubiCall",
-    "status": "Moja pierwsza strona internetowa",
-    "description": "Zbudowałem ją w latach 2022–2023 dla firmy zajmującej się sprzątaniem i opieką nad nieruchomościami. Tak wyglądała, zanim zacząłem korzystać z AI.",
+    "status": "Nasza pierwsza strona internetowa",
+    "description": "Zbudowaliśmy ją w\u00a0latach 2022–\u20602023 dla firmy zajmującej się sprzątaniem i\u00a0opieką nad nieruchomościami. Tak wyglądała, zanim zaczęliśmy korzystać z\u00a0AI.",
     "image": "img/rubicall-desktop.webp",
     "url": "https://www.rubicall.co.uk/",
     "srcset": "img/rubicall-960.webp 960w, img/rubicall-desktop.webp 1652w",
@@ -13,7 +13,7 @@ window.PROTO_PROJECTS = [
   {
     "label": "Obsługa najmu krótkoterminowego",
     "status": "Strona internetowa",
-    "description": "Osobne części strony dla właścicieli mieszkań i dla gości.",
+    "description": "Osobne części strony dla właścicieli mieszkań i\u00a0dla gości.",
     "image": "img/welcom-inn-desktop.webp",
     "url": "https://welcom-inn.co.uk/",
     "srcset": "img/welcom-inn-960.webp 960w, img/welcom-inn-desktop.webp 1652w",
@@ -22,20 +22,12 @@ window.PROTO_PROJECTS = [
   },
   {
     "label": "Arsmedica",
-    "status": "Nowa strona przychodni w przygotowaniu",
-    "description": "Pracuję nad nową stroną Arsmediki. W podglądzie można sprawdzić godziny przyjęć, ofertę przychodni i dane do rejestracji.",
+    "status": "Nowa strona przychodni",
+    "description": "Zbudowaliśmy nową stronę Arsmediki. Można na niej sprawdzić godziny przyjęć, ofertę przychodni i\u00a0dane do rejestracji.",
     "image": "img/arsmedica-desktop.webp",
-    "url": "https://arsmedica.pages.dev/",
-    "linkLabel": "Zobacz aktualny podgląd",
+    "url": "https://e-arsmedica.pl/",
     "srcset": "img/arsmedica-960.webp 960w, img/arsmedica-desktop.webp 1652w",
     "width": 1652,
     "height": 1191
-  },
-  {
-    "label": "Tłumacz i nauczyciel muzyki",
-    "status": "Strona w trzech językach",
-    "description": "Tłumaczenia i lekcje muzyki po polsku, angielsku i węgiersku.",
-    "image": null,
-    "url": "https://dmac2112.github.io/norbert-claude/"
   }
 ];

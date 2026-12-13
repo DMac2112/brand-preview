@@ -48,7 +48,7 @@
       }
       if (project.srcset) {
         img.srcset = project.srcset;
-        img.sizes = '(max-width: 760px) calc(100vw - 140px), (max-width: 1500px) 38vw, 580px';
+        img.sizes = '(max-width: 760px) calc(100vw - 140px), (max-width: 1100px) 38vw, (max-width: 1560px) 25vw, 384px';
       }
       img.src = base + project.image;
       img.alt = 'Zrzut ekranu strony: ' + project.label;
