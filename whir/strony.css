@@ -1,0 +1,109 @@
+/* whir.pl: /strony-internetowe and the three case studies under /realizacje.
+   Loads after legal.css and reuses its tokens, shell and route. The route runs down the left gutter and every h2
+   (and every project on the service page) is a stop on it. The one bold thing on a case study is the before/after
+   picture, wide, directly under the h1; the route passes beside it, never over it. Everything else stays quiet. */
+
+/* breadcrumb lives in the top bar, in the place of the legal pages' "back" link */
+.crumbs{min-width:0;font-size:14px;line-height:1.4;color:var(--steel-text)}
+.crumbs ol{display:flex;flex-wrap:wrap;gap:0 8px;margin:0;padding:0;list-style:none}
+.crumbs li{display:flex;align-items:baseline;gap:8px}
+.crumbs li+li::before{content:"/";content:"/" / "";color:var(--steel)}
+.crumbs a{position:relative;color:var(--steel-text)}
+.crumbs a:hover{color:var(--ink)}
+.crumbs a::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;transform:translateY(-50%)}
+.crumbs li:first-child a{color:var(--ink);font-weight:600;text-decoration:none}
+.crumbs [aria-current]{color:var(--ink)}
+
+/* page frame: one column, so the picture and the project list can use the full content width */
+.doc.page{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "shot" "body";max-width:1320px}
+.page .doc-head{display:grid;grid-template-columns:minmax(0,1fr);gap:28px 72px}
+.doc.page h1{font-size:clamp(33px,6vw,84px);max-width:17ch;hyphens:none;-webkit-hyphens:none;text-wrap:balance}
+.page .head-copy{max-width:46ch}
+.page .head-copy .lead{max-width:none}
+.page .visit{margin-top:6px}
+.page .visit a{display:inline-block;padding:10px 0;font-size:18px;font-weight:500}
+.page .doc-body p,.page .doc-body ul{max-width:68ch}
+@media (min-width:1101px){
+  /* one two-column grid for the whole page: headings left, text right, under the lead */
+  .doc.page{--cols:minmax(0,1.1fr) minmax(0,1fr);--col-gap:72px}
+  .doc.page h1{font-size:clamp(33px,5.2vw,76px)}
+  .page .doc-head{grid-template-columns:var(--cols);gap:28px var(--col-gap);align-items:end}
+  .page .doc-body section{display:grid;grid-template-columns:var(--cols);column-gap:var(--col-gap);align-items:start;margin-top:64px}
+  .page .doc-body section>*{grid-column:2}
+  .page .doc-body section>h2{grid-column:1;margin:0;text-wrap:balance}
+  .page .doc-body section>.work-list{grid-column:1/-1}
+  .doc .cta .button{justify-self:start}
+}
+/* the picture */
+.shot{grid-area:shot;margin:56px 0 0;min-width:0}
+.shot-frame{--seam:100%;position:relative;border:1px solid var(--steel);background:var(--mist);line-height:0}
+.shot-frame img{display:block;width:100%;height:auto}
+.shot-frame .shot-przed{display:none}
+.shot.is-live .shot-frame{cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.shot.is-live .shot-przed{display:block;position:absolute;inset:0;height:100%;object-fit:cover;object-position:top;clip-path:inset(0 calc(100% - var(--seam)) 0 0);pointer-events:none}
+.shot-range{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.shot-seam{position:absolute;top:0;bottom:0;left:var(--seam);width:2px;margin-left:-1px;background:var(--bg);box-shadow:0 0 0 1px var(--ink);pointer-events:none}
+.shot-grip{position:absolute;top:50%;left:-22px;display:grid;place-items:center;width:44px;height:44px;margin:-22px 0 0 1px;border:1px solid var(--ink);border-radius:50%;background:var(--bg);color:var(--ink)}
+.shot-grip svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.shot-range:focus-visible ~ .shot-seam .shot-grip{outline:2px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--bg)}
+.shot-side{position:absolute;bottom:10px;padding:3px 9px;background:var(--bg);color:var(--ink);font-size:14px;font-weight:500;line-height:1.4;pointer-events:none;transition:opacity .2s}
+.shot-side-old{left:10px}
+.shot-side-new{right:10px}
+.shot-frame.is-old .shot-side-new,.shot-frame.is-new .shot-side-old{opacity:0}
+.shot figcaption{margin-top:14px;font-size:15px;line-height:1.4;color:var(--steel-text)}
+
+/* sections */
+/* project list on /strony-internetowe: three large text links, each with its picture beside it, each a stop on the route */
+.doc .work-list{margin-top:32px;max-width:none}
+.doc .work{position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--pic);gap:20px 48px;align-items:start;padding:0;font-size:var(--fs)}
+.doc .work+.work{margin-top:64px}
+.doc .work::before{content:"";position:absolute;left:calc(-1 * var(--gap) - 8px);top:.525em;width:17.5px;height:3px;background:var(--ink)}
+.work-1{--fs:clamp(34px,5vw,68px);--pic:46%}
+.work-2{--fs:clamp(30px,3.7vw,50px);--pic:34%}
+.work-3{--fs:clamp(27px,3vw,38px);--pic:26%}
+.doc .work h3{margin:0;font-size:1em;line-height:1.05;font-stretch:85%;font-variation-settings:"wdth" 85;letter-spacing:-.015em}
+.doc .work h3 a{text-decoration-thickness:1.5px;text-underline-offset:.12em}
+.doc .work h3 a::after{content:"";position:absolute;inset:0}
+.doc .work h3 a:focus-visible{outline:none}
+.doc .work h3 a:focus-visible::after{outline:2px solid var(--ink);outline-offset:10px}
+.doc .work p{margin-top:14px;max-width:34ch;font-size:18px;line-height:1.45}
+.work img{display:block;width:100%;height:auto;border:1px solid var(--steel)}
+@media (hover:hover){.work:hover img{border-color:var(--ink)}.work:hover h3 a{text-decoration-color:var(--ink)}}
+
+@media (min-width:1800px){
+  .doc.page{--col-gap:110px;max-width:1920px;font-size:21px}
+  .doc.page h1{font-size:104px}
+  .doc.page h2{font-size:46px}
+  .page .lead{font-size:28px}
+  .page .visit a{font-size:21px}
+  .page .doc-body section{margin-top:84px}
+  .doc .work p{font-size:21px}
+  .work-1{--fs:84px}
+  .work-2{--fs:62px}
+  .work-3{--fs:46px}
+}
+
+/* closing block, shared by all four pages */
+.doc .cta .button{display:inline-flex;align-items:center;min-height:48px;margin-top:26px;padding:0 26px;border:1.5px solid var(--ink);color:var(--ink);font-weight:600;text-decoration:none}
+.doc .cta .button:hover{background:var(--ink);color:var(--bg)}
+
+/* footer: second link group */
+.site-foot a{display:inline-block;padding:12px 0}
+
+@media (max-width:1100px){
+  .doc.page{grid-template-columns:minmax(0,1fr)}
+  .page .head-copy{max-width:56ch}
+}
+@media (max-width:760px){
+  .crumbs{max-width:240px}
+  .shot{margin-top:40px}
+  .doc .work{grid-template-columns:minmax(0,1fr);gap:22px}
+  .doc .work::before{width:15.5px;left:calc(-1 * var(--gap) - 7px)}
+  .doc .work+.work{margin-top:56px}
+  .work-1,.work-2,.work-3{--pic:100%}
+  .work-2 img{width:82%}
+  .work-3 img{width:64%}
+  .shot-side{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){.shot-side{transition:none}}
+@media print{.shot-range,.shot-seam,.shot-side{display:none}.shot.is-live .shot-frame .shot-przed{display:none}.crumbs a::after{display:none}}

@@ -88,6 +88,8 @@
 .pv .pv-link:hover { text-decoration: underline; }
 .pv .pv-card { position: relative; }
 .pv .pv-link::after { content: ""; position: absolute; inset: 0; }
+.pv .pv-about { position: relative; z-index: 1; margin-left: 24px; }
+.pv .pv-about::after { inset: -12px -8px; }
 .pv .pv-card:focus-within .pv-media { border-color: var(--ink); }
 .pv :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 @media (hover: hover) {
