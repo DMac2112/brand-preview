@@ -34,6 +34,103 @@
     appendLink(parent, project);
   }
 
+  /* Before/after: old site on the left of the seam, new one on the right.
+     A native range input carries keyboard and screen readers; the pointer works on the whole picture.
+     It opens on the old site, then moves once to the middle when the card comes into view. */
+  function compare(media, after, project, base) {
+    var wrap = element('div', 'pv-compare');
+    var before = element('img', 'pv-image pv-before');
+    var range = element('input', 'pv-range');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var touched = false, drag = null, frame = 0;
+
+    before.width = after.width;
+    before.height = after.height;
+    before.sizes = after.sizes;
+    before.srcset = project.before.srcset;
+    before.src = base + project.before.image;
+    before.alt = 'Poprzednia strona: ' + project.label;
+    before.loading = 'lazy';
+    before.decoding = 'async';
+    range.type = 'range';
+    range.min = '0';
+    range.max = '100';
+    range.step = '1';
+    range.setAttribute('aria-label', 'Porównaj poprzednią i nową stronę: ' + project.label);
+
+    function set(value) {
+      value = Math.max(0, Math.min(100, value));
+      range.value = String(Math.round(value));
+      range.setAttribute('aria-valuetext', 'Poprzednia strona: ' + range.value + '%, nowa strona: ' + (100 - range.value) + '%');
+      wrap.style.setProperty('--seam', value + '%');
+      wrap.classList.toggle('is-old', value > 80);
+      wrap.classList.toggle('is-new', value < 20);
+    }
+    function take() {
+      touched = true;
+      window.cancelAnimationFrame(frame);
+    }
+    function follow(event) {
+      var box = wrap.getBoundingClientRect();
+      set((event.clientX - box.left) / box.width * 100);
+    }
+    function release(event) {
+      if (!drag) return;
+      if (event.type === 'pointerup' && !drag.moved) follow(event);
+      drag = null;
+    }
+
+    range.addEventListener('input', function () { take(); set(Number(range.value)); });
+    wrap.addEventListener('pointerdown', function (event) {
+      if (event.button) return;
+      take();
+      drag = { moved: false, touch: event.pointerType === 'touch', x: event.clientX, y: event.clientY };
+      wrap.setPointerCapture(event.pointerId);
+      // A finger may be starting a page scroll, so only a mouse or pen moves the seam straight away.
+      if (event.pointerType !== 'touch') { event.preventDefault(); range.focus({ preventScroll: true }); follow(event); }
+    });
+    wrap.addEventListener('pointermove', function (event) {
+      if (!drag) return;
+      if (!drag.moved && drag.touch) {
+        var dx = Math.abs(event.clientX - drag.x), dy = Math.abs(event.clientY - drag.y);
+        if (dx < 6 || dx < dy) return;
+      }
+      drag.moved = true;
+      follow(event);
+    });
+    wrap.addEventListener('pointerup', release);
+    wrap.addEventListener('pointercancel', release);
+
+    media.classList.add('pv-media-compare');
+    wrap.appendChild(after);
+    wrap.appendChild(before);
+    wrap.appendChild(element('span', 'pv-side pv-side-old', 'Przed'));
+    wrap.appendChild(element('span', 'pv-side pv-side-new', 'Po'));
+    wrap.appendChild(range);
+    var seam = element('span', 'pv-seam');
+    seam.setAttribute('aria-hidden', 'true');
+    seam.innerHTML = '<span class="pv-grip"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span>';
+    wrap.appendChild(seam);
+    media.appendChild(wrap);
+
+    if (still || !window.IntersectionObserver) { set(50); return; }
+    set(100);
+    var observer = new IntersectionObserver(function (entries) {
+      if (!entries[entries.length - 1].isIntersecting) return;
+      observer.disconnect();
+      var begin = 0;
+      function glide(now) {
+        if (touched || !wrap.isConnected) return;
+        if (!begin) begin = now;
+        var t = Math.max(0, Math.min(1, (now - begin - 500) / 1100));
+        set(100 - 50 * t * t * (3 - 2 * t));
+        if (t < 1) frame = window.requestAnimationFrame(glide);
+      }
+      frame = window.requestAnimationFrame(glide);
+    }, { threshold: 0.7 });
+    observer.observe(wrap);
+  }
+
   function card(project, id, base, index) {
     var article = element('article', 'pv-card' + (project.image ? '' : ' pv-card-text'));
     article.dataset.projectIndex = String(index + 1);
@@ -51,10 +148,11 @@
         img.sizes = '(max-width: 760px) calc(100vw - 140px), (max-width: 1100px) 38vw, (max-width: 1560px) 25vw, 384px';
       }
       img.src = base + project.image;
-      img.alt = 'Zrzut ekranu strony: ' + project.label;
+      img.alt = (project.before ? 'Nowa strona: ' : 'Zrzut ekranu strony: ') + project.label;
       img.loading = 'lazy';
       img.decoding = 'async';
       media.appendChild(img);
+      if (project.before) compare(media, img, project, base);
     } else if (id === 'strip') {
       var label = element('span', 'pv-metal-title', project.label);
       label.setAttribute('aria-hidden', 'true');

@@ -14,20 +14,28 @@ window.PROTO_PROJECTS = [
     "label": "Obsługa najmu krótkoterminowego",
     "status": "Strona internetowa",
     "description": "Osobne części strony dla właścicieli mieszkań i\u00a0dla gości.",
-    "image": "img/welcom-inn-desktop.webp",
+    "image": "img/welcom-inn-po-desktop.webp",
+    "before": {
+      "image": "img/welcom-inn-przed-desktop.webp",
+      "srcset": "img/welcom-inn-przed-960.webp 960w, img/welcom-inn-przed-desktop.webp 1652w"
+    },
     "url": "https://welcom-inn.co.uk/",
-    "srcset": "img/welcom-inn-960.webp 960w, img/welcom-inn-desktop.webp 1652w",
+    "srcset": "img/welcom-inn-po-960.webp 960w, img/welcom-inn-po-desktop.webp 1652w",
     "width": 1652,
-    "height": 1191
+    "height": 1033
   },
   {
     "label": "Arsmedica",
     "status": "Nowa strona przychodni",
     "description": "Zbudowaliśmy nową stronę Arsmediki. Można na niej sprawdzić godziny przyjęć, ofertę przychodni i\u00a0dane do rejestracji.",
-    "image": "img/arsmedica-desktop.webp",
+    "image": "img/arsmedica-po-desktop.webp",
+    "before": {
+      "image": "img/arsmedica-przed-desktop.webp",
+      "srcset": "img/arsmedica-przed-960.webp 960w, img/arsmedica-przed-desktop.webp 1652w"
+    },
     "url": "https://e-arsmedica.pl/",
-    "srcset": "img/arsmedica-960.webp 960w, img/arsmedica-desktop.webp 1652w",
+    "srcset": "img/arsmedica-po-960.webp 960w, img/arsmedica-po-desktop.webp 1652w",
     "width": 1652,
-    "height": 1191
+    "height": 1033
   }
 ];
