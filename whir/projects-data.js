@@ -6,6 +6,7 @@ window.PROTO_PROJECTS = [
     "description": "Zbudowaliśmy ją w\u00a0latach 2022–\u20602023 dla firmy zajmującej się sprzątaniem i\u00a0opieką nad nieruchomościami. Tak wyglądała, zanim zaczęliśmy korzystać z\u00a0AI.",
     "image": "img/rubicall-desktop.webp",
     "url": "https://www.rubicall.co.uk/",
+    "page": "/realizacje/rubicall",
     "srcset": "img/rubicall-960.webp 960w, img/rubicall-desktop.webp 1652w",
     "width": 1652,
     "height": 1191
@@ -20,6 +21,7 @@ window.PROTO_PROJECTS = [
       "srcset": "img/welcom-inn-przed-960.webp 960w, img/welcom-inn-przed-desktop.webp 1652w"
     },
     "url": "https://welcom-inn.co.uk/",
+    "page": "/realizacje/najem-krotkoterminowy",
     "srcset": "img/welcom-inn-po-960.webp 960w, img/welcom-inn-po-desktop.webp 1652w",
     "width": 1652,
     "height": 1033
@@ -34,6 +36,7 @@ window.PROTO_PROJECTS = [
       "srcset": "img/arsmedica-przed-960.webp 960w, img/arsmedica-przed-desktop.webp 1652w"
     },
     "url": "https://e-arsmedica.pl/",
+    "page": "/realizacje/arsmedica",
     "srcset": "img/arsmedica-po-960.webp 960w, img/arsmedica-po-desktop.webp 1652w",
     "width": 1652,
     "height": 1033

@@ -23,6 +23,11 @@
     link.rel = 'noopener';
     link.setAttribute('aria-label', link.textContent + ': ' + project.label + ' (otwiera się w nowej karcie)');
     parent.appendChild(link);
+    if (!project.page) return;
+    var about = element('a', 'pv-link pv-about', 'O projekcie');
+    about.href = project.page;
+    about.setAttribute('aria-label', 'O projekcie: ' + project.label);
+    parent.appendChild(about);
   }
 
   function appendCopy(parent, project, includeTitle, includeDescription) {
