@@ -46,7 +46,7 @@
 .shot-grip{position:absolute;top:50%;left:-22px;display:grid;place-items:center;width:44px;height:44px;margin:-22px 0 0 1px;border:1px solid var(--ink);border-radius:50%;background:var(--bg);color:var(--ink)}
 .shot-grip svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .shot-range:focus-visible ~ .shot-seam .shot-grip{outline:2px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--bg)}
-.shot-side{position:absolute;bottom:10px;padding:3px 9px;background:var(--bg);color:var(--ink);font-size:14px;font-weight:500;line-height:1.4;pointer-events:none;transition:opacity .2s}
+.shot-side{position:absolute;bottom:10px;padding:3px 9px;border:1px solid var(--steel);background:var(--bg);color:var(--ink);font-size:14px;font-weight:500;line-height:1.4;pointer-events:none;transition:opacity .2s}
 .shot-side-old{left:10px}
 .shot-side-new{right:10px}
 .shot-frame.is-old .shot-side-new,.shot-frame.is-new .shot-side-old{opacity:0}
@@ -54,7 +54,7 @@
 
 /* sections */
 /* project list on /strony-internetowe: three large text links, each with its picture beside it, each a stop on the route */
-.doc .work-list{margin-top:32px;max-width:none}
+.doc .work-list{margin-top:32px;max-width:none;padding:0;list-style:none}
 .doc .work{position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--pic);gap:20px 48px;align-items:start;padding:0;font-size:var(--fs)}
 .doc .work+.work{margin-top:64px}
 .doc .work::before{content:"";position:absolute;left:calc(-1 * var(--gap) - 8px);top:.525em;width:17.5px;height:3px;background:var(--ink)}
@@ -70,6 +70,14 @@
 .work img{display:block;width:100%;height:auto;border:1px solid var(--steel)}
 @media (hover:hover){.work:hover img{border-color:var(--ink)}.work:hover h3 a{text-decoration-color:var(--ink)}}
 
+@media (min-width:1101px){
+  /* pictures start on the text column and get smaller from the right */
+  .doc .work{grid-template-columns:var(--cols);column-gap:var(--col-gap)}
+  .work-1{--w:100%}
+  .work-2{--w:80%}
+  .work-3{--w:62%}
+  .doc .work img{width:var(--w)}
+}
 @media (min-width:1800px){
   .doc.page{--col-gap:110px;max-width:1920px;font-size:21px}
   .doc.page h1{font-size:104px}
@@ -95,7 +103,8 @@
   .page .head-copy{max-width:56ch}
 }
 @media (max-width:760px){
-  .crumbs{max-width:240px}
+  /* the h1 below already names the page; a longer trail would run into the route curve */
+  .crumbs li:nth-child(3){display:none}
   .shot{margin-top:40px}
   .doc .work{grid-template-columns:minmax(0,1fr);gap:22px}
   .doc .work::before{width:15.5px;left:calc(-1 * var(--gap) - 7px)}
