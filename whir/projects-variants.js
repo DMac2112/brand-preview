@@ -17,17 +17,20 @@
 
   function appendLink(parent, project) {
     if (!project.url) return;
+    var row = element('div', 'pv-links');
     var link = element('a', 'pv-link', project.linkLabel || 'Zobacz stronę');
     link.href = project.url;
     link.target = '_blank';
     link.rel = 'noopener';
     link.setAttribute('aria-label', link.textContent + ': ' + project.label + ' (otwiera się w nowej karcie)');
-    parent.appendChild(link);
-    if (!project.page) return;
-    var about = element('a', 'pv-link pv-about', 'O projekcie');
-    about.href = project.page;
-    about.setAttribute('aria-label', 'O projekcie: ' + project.label);
-    parent.appendChild(about);
+    row.appendChild(link);
+    if (project.page) {
+      var about = element('a', 'pv-link pv-about', 'O projekcie');
+      about.href = project.page;
+      about.setAttribute('aria-label', 'O projekcie: ' + project.label);
+      row.appendChild(about);
+    }
+    parent.appendChild(row);
   }
 
   function appendCopy(parent, project, includeTitle, includeDescription) {

@@ -75,21 +75,27 @@
 .pv .pv-description { margin: 12px 0 0; max-width: 48ch; }
 .pv .pv-metal-copy .pv-description { margin-top: 0; }
 .pv .pv-metal .pv-status { color: var(--pv-metal-muted); }
+.pv .pv-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin-top: 16px;
+}
 .pv .pv-link {
   display: inline-block;
-  margin-top: 16px;
   color: inherit;
   font-size: 17px;
   font-weight: 500;
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-color: var(--steel);
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
 }
-.pv .pv-link:hover { text-decoration: underline; }
+.pv .pv-link:hover { text-decoration-color: var(--ink); }
 .pv .pv-card { position: relative; }
 .pv .pv-link::after { content: ""; position: absolute; inset: 0; }
-.pv .pv-about { position: relative; z-index: 1; margin-left: 24px; }
-.pv .pv-about::after { inset: -12px -8px; }
+.pv .pv-about { position: relative; z-index: 1; }
+.pv .pv-about::after { inset: -9px -8px; }
 .pv .pv-card:focus-within .pv-media { border-color: var(--ink); }
 .pv :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 @media (hover: hover) {
@@ -210,8 +216,6 @@
 }
 .pv.pv-strip .pv-media { aspect-ratio: 4 / 3; }
 .pv.pv-strip .pv-metal { justify-content: flex-start; }
-.pv.pv-strip .pv-link { text-decoration: underline; }
-.pv.pv-strip .pv-link:hover { text-decoration-thickness: 2px; }
 .pv.pv-strip .pv-progress { height: 2px; margin: 8px 6px 0; background: var(--mist); }
 .pv.pv-strip .pv-progress-fill {
   display: block;
