@@ -1,0 +1,21 @@
+# whir
+
+> Robimy strony internetowe. Koordynujemy działania marketingowe, automatyzujemy powtarzalną pracę i przygotowujemy treści do publikacji.
+
+## Co robimy
+
+- [Strony internetowe](https://whir.pl/strony-internetowe): budujemy strony od podstaw i przebudowujemy te, z których firmy już wyrosły
+- Marketing: koordynujemy działania marketingowe firm w internecie
+- Automatyzacja pracy: automatyzujemy powtarzalne zadania w firmach
+- Teksty, zdjęcia i filmy: piszemy teksty na strony i do mediów społecznościowych, z dostarczonych materiałów dobieramy zdjęcia i montujemy krótkie filmy
+
+## Realizacje
+
+- [Arsmedica](https://whir.pl/realizacje/arsmedica): nowa strona przychodni z godzinami przyjęć, ofertą, zamawianiem recept przez formularz i panelem do edycji treści
+- [Obsługa najmu krótkoterminowego](https://whir.pl/realizacje/najem-krotkoterminowy): strona z osobnymi częściami dla właścicieli mieszkań i dla gości
+- [RubiCall](https://whir.pl/realizacje/rubicall): strona firmy sprzątającej w Belfaście, zbudowana w latach 2022–2023
+
+## Kontakt
+
+- E-mail: info@whir.pl
+- [Strona główna](https://whir.pl/)
