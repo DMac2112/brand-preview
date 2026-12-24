@@ -115,28 +115,36 @@
     /* Instrument Sans, self-hosted (SIL OFL 1.1, see fonts/OFL.txt). Variable: wdth 85-100, wght 400-600. */
     @font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 600;font-stretch:85% 100%;font-display:swap;src:url("fonts/instrument-sans-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
     @font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 600;font-stretch:85% 100%;font-display:swap;src:url("fonts/instrument-sans-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+    /* Arial scaled to the size of Instrument Sans, so text does not jump when the font arrives on a slow line. First-screen widths are in em for the same reason (ch depends on the font). */
+    @font-face{font-family:"Instrument Fallback";font-weight:400 500;src:local("Arial"),local("ArialMT");size-adjust:102%;ascent-override:95.1%;descent-override:24.5%;line-gap-override:0%}
+    @font-face{font-family:"Instrument Fallback";font-weight:600;src:local("Arial Bold"),local("Arial-BoldMT");size-adjust:97.1%;ascent-override:99.9%;descent-override:25.7%;line-gap-override:0%}
+    @font-face{font-family:"Instrument Fallback";font-weight:600;font-stretch:75% 85%;src:local("Arial Bold"),local("Arial-BoldMT");size-adjust:82.5%;ascent-override:117.6%;descent-override:30.3%;line-gap-override:0%}
     /* --steel stays the route/hairline colour; --steel-text is the same grey darkened to pass WCAG AA (4.5:1) for small text. */
-    :root{--bg:#F7F8F9;--bg-transparent:#F7F8F900;--ink:#17191C;--steel:#8E959C;--steel-text:#5F666D;--steel-ui:#878E95;--mist:#E4E7EA;--line:#8E959C;color-scheme:light}
+    :root{--bg:#F7F8F9;--bg-transparent:#F7F8F900;--ink:#17191C;--steel:#8E959C;--steel-text:#5F666D;--steel-ui:#878E95;--mist:#E4E7EA;--line:#8E959C;color-scheme:only light}
     :root[data-theme="dark"]{--bg:#111315;--bg-transparent:#11131500;--ink:#ECEEF0;--steel:#7D848B;--steel-text:#8B9299;--steel-ui:#7D848B;--mist:#1E2125;--line:#7D848B;color-scheme:dark}
-    *{box-sizing:border-box}html{background:var(--bg);scroll-behavior:auto}body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.55 "Instrument Sans",Arial,sans-serif;overflow-x:hidden;transition:background-color .25s,color .25s}button,a{font:inherit}button{cursor:pointer}a{color:inherit}a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex="0"]:focus-visible{outline:2px solid var(--ink);outline-offset:5px}main:focus{outline:none}::selection{background:var(--ink);color:var(--bg)}
-    .skip{position:fixed;z-index:60;left:16px;top:10px;padding:10px 16px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;text-decoration:none;transform:translateY(-150%)}.skip:focus{transform:none;outline:2px solid var(--ink);outline-offset:3px}
-    .site-foot{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 32px;padding:26px max(8vw,80px) 34px;border-top:1px solid var(--mist);font-size:14px;line-height:1.4;color:var(--steel-text)}.site-foot p{margin:0}.site-foot nav{display:flex;flex-wrap:wrap;gap:6px 24px}.site-foot a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--steel);text-underline-offset:3px}.site-foot a:hover{text-decoration-color:var(--ink)}
-    .top-bar{position:fixed;z-index:20;inset:0 0 auto;height:58px;background:var(--bg)}.top-bar::after{content:"";position:absolute;top:100%;left:0;right:0;height:16px;background:linear-gradient(to bottom,var(--bg),var(--bg-transparent));pointer-events:none}.top-name{position:absolute;top:19px;left:24px;font-size:14px;font-weight:600;text-decoration:none}.theme{position:absolute;top:15px;left:102px;width:31px;height:31px;border:1px solid var(--steel);border-radius:50%;background:var(--bg);color:var(--ink);font-size:16px;line-height:1;display:grid;place-items:center}.theme::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}.theme svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}.theme .sun{display:none}:root[data-theme="dark"] .theme .sun{display:block}:root[data-theme="dark"] .theme .moon{display:none}
+    *{box-sizing:border-box}html{background:var(--bg);scroll-behavior:auto}body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.55 "Instrument Sans","Instrument Fallback",Arial,sans-serif;overflow-x:hidden;transition:background-color .25s,color .25s}button,a{font:inherit}button{cursor:pointer}a{color:inherit}a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex="0"]:focus-visible{outline:2px solid var(--ink);outline-offset:5px}main:focus{outline:none}::selection{background:var(--ink);color:var(--bg)}
+    .skip{position:fixed;z-index:60;left:16px;top:10px;padding:10px 16px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;text-decoration:none;transform:translateY(-150%)}.skip:focus{transform:none;outline:2px solid var(--ink);outline-offset:3px}section :is(a,button,input){scroll-margin-block:104px 16px}
+    .site-foot{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 32px;padding:26px max(8vw,80px) 34px;border-top:1px solid var(--mist);font-size:14px;line-height:1.4;color:var(--steel-text)}.site-foot p{margin:0}.site-foot nav{display:flex;flex-wrap:wrap;gap:6px 24px}.site-foot a{display:inline-block;padding-block:3px;margin-block:-3px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--steel);text-underline-offset:3px}.site-foot a:hover{text-decoration-color:var(--ink)}
+    .top-bar{position:fixed;z-index:20;inset:0 0 auto;height:58px;background:var(--bg)}.top-bar::after{content:"";position:absolute;top:100%;left:0;right:0;height:16px;background:linear-gradient(to bottom,var(--bg),var(--bg-transparent));pointer-events:none}.top-name{position:absolute;top:19px;left:24px;font-size:14px;font-weight:600;text-decoration:none}.top-name::after{content:"";position:absolute;inset:-12px -8px}.theme{position:absolute;top:15px;left:102px;width:31px;height:31px;border:1px solid var(--steel);border-radius:50%;background:var(--bg);color:var(--ink);font-size:16px;line-height:1;display:grid;place-items:center}.theme::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}.theme svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}.theme .sun{display:none}:root[data-theme="dark"] .theme .sun{display:block}:root[data-theme="dark"] .theme .moon{display:none}
     
-    main{position:relative;isolation:isolate}.route{position:absolute;z-index:0;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.route path{fill:none;stroke:var(--line);stroke-width:1.5;vector-effect:non-scaling-stroke}.drop{position:absolute;z-index:5;width:176px;height:176px;left:0;top:0;pointer-events:none;will-change:transform;transform:translate3d(-120px,-120px,0)}.drop canvas,.drop svg{display:block;width:100%;height:100%}.drop canvas,.drop svg{position:absolute;inset:0;background:transparent}.route #routeTrail{stroke:url(#routeChrome);stroke-width:3;stroke-linecap:round}
-    section{position:relative;z-index:1;padding:140px max(8vw,80px);min-height:700px}section:focus{outline:none}.section-inner{max-width:1200px;margin:auto;position:relative}h1,h2,h3,p{margin:0}h1,h2{font-weight:600;letter-spacing:-.015em;font-stretch:condensed;font-variation-settings:"wdth" 85}h1{font-size:clamp(44px,7vw,104px);line-height:.98;max-width:11ch}h2{font-size:clamp(30px,3.6vw,52px);line-height:1.04;margin-bottom:42px}h3{font-weight:600;line-height:1.15}.lead{font-size:clamp(22px,2.1vw,30px);line-height:1.5;font-weight:500;max-width:24ch;margin-top:50px}.body-copy{max-width:42ch;color:var(--ink)}.muted{color:var(--steel-text)}.path-point{position:absolute;width:1px;height:1px;pointer-events:none}
-    .hero{height:100svh;min-height:720px;display:flex;align-items:center}.hero .section-inner{width:100%}.hero .intro{margin-top:28px;max-width:42ch}.hero .path-point{left:77%;top:49%}.hero .hint{font-size:14px;color:var(--steel-text);margin-top:70px}
+    main{position:relative;isolation:isolate}.route,.drop{overflow-anchor:none/* the browser must not steer the scroll by the moving zipper */}.route{position:absolute;z-index:0;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.route path{fill:none;stroke:var(--line);stroke-width:1.5;vector-effect:non-scaling-stroke}.drop{position:absolute;z-index:5;width:176px;height:176px;left:0;top:0;pointer-events:none;will-change:transform;transform:translate3d(-120px,-120px,0)}.drop canvas,.drop svg{display:block;width:100%;height:100%}.drop canvas,.drop svg{position:absolute;inset:0;background:transparent}.route #routeTrail{stroke:url(#routeChrome);stroke-width:3;stroke-linecap:round}
+    section{position:relative;z-index:1;padding:140px max(8vw,80px);min-height:700px}section:focus{outline:none}.section-inner{max-width:1200px;margin:auto;position:relative}h1,h2,h3,p{margin:0}h1,h2{font-weight:600;letter-spacing:-.015em;font-stretch:condensed;font-variation-settings:"wdth" 85}h1{font-size:clamp(44px,7vw,104px);line-height:.98;max-width:6.139em}h2{font-size:clamp(30px,3.6vw,52px);line-height:1.04;margin-bottom:42px}h3{font-weight:600;line-height:1.15}.lead{font-size:clamp(22px,2.1vw,30px);line-height:1.5;font-weight:500;max-width:16.112em;margin-top:50px}.body-copy{max-width:42ch;color:var(--ink)}.muted{color:var(--steel-text)}.path-point{position:absolute;width:1px;height:1px;pointer-events:none}
+    .hero{height:100svh;min-height:720px;display:flex;align-items:center}.hero .section-inner{width:100%}.hero .intro{margin-top:28px;max-width:27.972em}.hero .path-point{left:77%;top:49%}.hero .hint{font-size:14px;color:var(--steel-text);margin-top:70px}
     .service h3 a{color:inherit;text-decoration:underline;text-decoration-color:var(--steel);text-decoration-thickness:1px;text-underline-offset:4px}.service h3 a:hover{text-decoration-color:var(--ink)}
     .services{min-height:910px}.services .section-inner{margin-left:44%;max-width:580px}.services .path-point{left:28%;top:43%}.service-list{border-top:1px solid var(--steel)}.service{padding:26px 0 30px;border-bottom:1px solid var(--steel)}.service h3{font-size:clamp(28px,3vw,40px);letter-spacing:-.045em}.service p{max-width:40ch;margin-top:8px}
     .example{padding-bottom:125px}.example h2,.example .example-label{margin-left:10%}.example-label{margin-bottom:12px;font-size:18px;color:var(--steel-text)}.example h2{max-width:18ch}.example>.path-point{left:5%;top:300px}.example-step{height:280px;position:relative}.example-step .path-point{left:5%;top:50%}.step-art{position:absolute;z-index:2;left:50%;top:50%;width:220px;height:170px;transform:translate(-50%,-50%);display:grid;place-items:center;color:var(--ink);pointer-events:none}.step-art svg{width:220px;height:170px;overflow:visible}.drawing{fill:var(--bg);stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.drawing-line{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.drawing-soft{fill:var(--mist);stroke:var(--ink);stroke-width:1.5}.art-fill{stroke-dasharray:100;stroke-dashoffset:calc(100 - 100 * var(--p,0));transition:none}.art-tick{opacity:calc((var(--p,0) - .75) * 4)}.flap{transform-box:fill-box;transform-origin:center 0;transform:rotateX(calc((1 - var(--p,0)) * -65deg))}.notification{opacity:var(--p,0);transform:translateY(calc((1 - var(--p,0)) * 28px))}.slot{transform-box:fill-box;transform-origin:left center;transform:scaleX(var(--p,0))}.step-caption{position:absolute;top:50%;transform:translateY(-50%);width:25%;max-width:280px}.example-step:nth-of-type(odd) .step-caption{left:8%}.example-step:nth-of-type(even) .step-caption{right:8%}.step-caption strong{display:block;font-size:17px;font-weight:500;color:var(--steel-text);margin-bottom:12px}.step-caption p{font-size:22px;line-height:1.3;font-weight:500}
     .process{min-height:850px}.process .section-inner{margin-left:48%;max-width:520px}.process .path-point{left:34%;top:50%}.process-list{border-top:1px solid var(--steel)}.process-list p{padding:20px 0;border-bottom:1px solid var(--steel)}.process-list b{font-weight:600}
     .projects{min-height:750px}.projects .path-point{left:4%;top:180px}.projects .path-point.route-gutter{top:auto;bottom:30px}.projects h2{margin-left:8%}.project-row{position:relative;z-index:2;display:flex;gap:20px;overflow-x:auto;padding:4px 8% 22px;scroll-snap-type:x mandatory;scrollbar-color:var(--steel) transparent;scrollbar-width:thin}.project{flex:0 0 min(460px,75vw);scroll-snap-align:start}.project img,.project .no-image{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--mist);border:1px solid var(--steel)}.project .no-image{display:flex;align-items:center;padding:38px;font-size:clamp(23px,2.5vw,34px);font-weight:500;line-height:1.1;letter-spacing:-.04em}.project h3{font-size:21px;margin-top:15px}.project .status{font-size:16px;color:var(--steel-text);margin-top:2px}.project .description{font-size:17px;line-height:1.35;margin-top:8px;max-width:36ch}
     .nojs-projects{list-style:none;margin:0;padding:0 8%;display:grid;gap:36px;max-width:760px}.nojs-projects h3{font-size:21px}.nojs-projects p{font-size:17px;line-height:1.35;margin-top:8px;max-width:36ch}.nojs-projects a{display:inline-block;margin-top:8px;font-size:17px}
-    .contact{min-height:700px;display:flex;align-items:center}.contact .section-inner{width:100%;padding-left:40%}.contact>.path-point{left:24%;top:22%}.contact p{margin-bottom:36px}.contact-button{position:relative;display:inline-flex;align-items:center;min-height:68px;padding:14px 28px 14px 65px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;transition:background-color .2s}.contact-button:hover{background:var(--steel-text)}.contact-button .path-point{left:0;top:50%}.contact .line-end{font-size:14px;color:var(--steel-text);margin-top:40px}
-    .section-nav{position:fixed;z-index:15;right:19px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px}.section-nav button{position:relative;width:26px;height:18px;padding:0;border:0;background:transparent}.section-nav .tick{display:block;width:13px;height:1px;background:var(--steel-ui);margin-left:auto;transition:width .2s,background-color .2s}.section-nav button[aria-current="true"] .tick,.section-nav button:hover .tick,.section-nav button:focus-visible .tick{width:25px;background:var(--ink)}.section-nav .nav-label{position:absolute;right:36px;top:50%;transform:translateY(-50%);padding:3px 5px;background:var(--bg);font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}.section-nav button:hover .nav-label,.section-nav button:focus-visible .nav-label{opacity:1}.mobile-index{display:none}.cut{position:fixed;z-index:50;inset:0;background:var(--bg);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease,visibility 0s linear .15s}.cut.show{opacity:1;visibility:visible;transition:opacity .15s ease}.cut.leave{opacity:0;visibility:visible;transition:opacity .25s ease}
+    .contact{min-height:700px;display:flex;align-items:center}.contact .section-inner{width:100%;padding-left:40%;max-width:max(1200px,calc(40% + 555px))/* the 40% keeps growing on very wide screens; the text keeps its column */}.contact>.path-point{left:24%;top:22%}.contact p{margin-bottom:36px}.contact-button{position:relative;display:inline-flex;align-items:center;min-height:68px;padding:14px 28px 14px 65px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;transition:background-color .2s}.contact-button:hover{background:var(--steel-text)}.contact-button .path-point{left:0;top:50%}.contact .line-end{font-size:14px;color:var(--steel-text);margin-top:40px}
+    .section-nav{position:fixed;z-index:15;right:19px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}.section-nav button{position:relative;width:26px;height:24px;padding:0;border:0;background:transparent}.section-nav .tick{display:block;width:25px;height:1px;background:var(--steel-ui);margin-left:auto;transform:scaleX(.52);transform-origin:right center;transition:transform .2s,background-color .2s}.section-nav button[aria-current="true"] .tick,.section-nav button:hover .tick,.section-nav button:focus-visible .tick{transform:scaleX(1);background:var(--ink)}.section-nav .nav-label{position:absolute;right:36px;top:50%;transform:translateY(-50%);padding:3px 5px;background:var(--bg);font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}.section-nav button:hover .nav-label,.section-nav button:focus-visible .nav-label{opacity:1}.mobile-index{display:none}.cut{position:fixed;z-index:50;inset:0;background:var(--bg);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease,visibility 0s linear .15s}.cut.show{opacity:1;visibility:visible;transition:opacity .15s ease}.cut.leave{opacity:0;visibility:visible;transition:opacity .25s ease}
     @media(max-width:760px){.drop{z-index:0}body{font-size:17px;line-height:1.5}.top-bar{height:92px}.top-name{top:17px;left:16px;font-size:13px}.theme{top:14px;left:82px;width:29px;height:29px}.drop{width:120px;height:120px}section{padding:110px 16px 100px 57px;min-height:0}.hero{height:auto;min-height:760px;align-items:center;padding-top:150px}.hero h1{font-size:clamp(34px,10.5vw,44px)}.hero .lead{margin-top:54px}.hero .intro{margin-top:47px}.contact h2{margin-bottom:53px}.projects h2{margin-bottom:58px}.hero .hint{margin-top:55px}.hero .path-point,.services .path-point,.example .path-point,.example-step .path-point,.process .path-point,.projects .path-point{left:24px}.services .section-inner,.process .section-inner{margin:0;max-width:none}.services{padding-top:120px;padding-bottom:140px}.service{padding:25px 0;border-bottom:0}.service-list{border-top:0}.service h3{font-size:29px}.example{padding-bottom:100px}.example>.path-point{top:180px}.example h2,.example .example-label{margin-left:0}.example-step{height:300px}.step-art{left:106px;top:100px;width:170px;height:130px}.step-art svg{width:170px;height:130px}.step-caption,.example-step:nth-of-type(odd) .step-caption,.example-step:nth-of-type(even) .step-caption{left:4px;right:auto;top:205px;transform:none;width:calc(100% - 8px);max-width:300px}.step-caption strong{margin-bottom:4px}.step-caption p{font-size:21px}.example-step .path-point{top:100px}.process{padding-top:110px;padding-bottom:150px}.projects{padding-left:0;padding-right:0;padding-bottom:140px}.projects h2{margin-left:57px}.projects .path-point{top:80px}.projects .path-point.route-gutter{top:auto}.project-row{padding-left:57px;padding-right:16px;gap:14px}.project{flex-basis:78vw}.project h3{font-size:19px}.nojs-projects{padding:0 16px 0 57px}.contact{min-height:630px}.contact .section-inner{padding-left:0}.contact-button{font-size:17px}.contact-button .path-point{left:0}.section-nav{display:none}.mobile-index{display:block;position:absolute;z-index:25;top:12px;right:16px}.index-toggle{padding:9px 15px;border:1px solid var(--steel);background:var(--bg);color:var(--ink);font-size:14px}.index-list{display:none;position:absolute;top:42px;right:0;min-width:190px;padding:8px;background:var(--bg);border:1px solid var(--steel)}.mobile-index.open .index-list{display:grid;gap:2px}.index-list button{display:block;width:100%;text-align:left;padding:8px;border:0;background:transparent;color:var(--ink);font-size:15px}.index-list button[aria-current="true"]{background:var(--mist)}}
     @media(max-width:760px){.site-foot{padding:24px 16px 84px;gap:8px 24px}.drop{width:48px;height:48px}.drop[data-variant="zamek"]{width:36px;height:36px}section{padding-right:72px;overflow-wrap:anywhere}.project-row{padding-right:72px}.project{flex-basis:min(78vw,calc(100vw - 129px))}.contact-button{max-width:100%;padding-right:12px}}
     @media(max-width:760px){.hero,.services,.contact h2,.contact .body-copy{text-shadow:3px 0 var(--bg),-3px 0 var(--bg),0 3px var(--bg),0 -3px var(--bg),2px 2px var(--bg),-2px 2px var(--bg),2px -2px var(--bg),-2px -2px var(--bg)}main h1,main h2{text-shadow:5px 0 var(--bg),-5px 0 var(--bg),0 5px var(--bg),0 -5px var(--bg),4px 3px var(--bg),-4px 3px var(--bg),4px -3px var(--bg),-4px -3px var(--bg),3px 4px var(--bg),-3px 4px var(--bg),3px -4px var(--bg),-3px -4px var(--bg)}.service h3{text-shadow:4px 0 var(--bg),-4px 0 var(--bg),0 4px var(--bg),0 -4px var(--bg),3px 3px var(--bg),-3px 3px var(--bg),3px -3px var(--bg),-3px -3px var(--bg)}}
+    /* narrowest folding phones, closed (280px): long Polish words fit their column instead of breaking */
+    @media(max-width:319px){.hero h1{font-size:30px}.hero .lead{font-size:19px}.service h3{font-size:23px}.service p{font-size:16px}.contact h2{font-size:24px}.projects .pv-title{font-size:19px}}
+    @media(forced-colors:active){.contact-button{border:2px solid LinkText}}
+    @media print{:root,:root[data-theme="dark"]{--bg:#fff;--ink:#17191C;--steel-text:#4A5057;--line:#8E959C;color-scheme:light}@page{margin:16mm}.skip,.top-bar,.mobile-index,.section-nav,.route,.drop{display:none!important}main section{display:block!important;height:auto!important;min-height:0!important;padding:0 0 12mm!important}.pv{width:100%!important;margin:0!important;padding:0!important}.pv .pv-before,.pv .pv-seam,.pv .pv-side,.pv .pv-range,.pv .pv-grip,.hero .section-inner>:last-child{display:none!important}.section-inner{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}.projects h2{margin-left:0;margin-bottom:8mm}h2,h3{break-after:avoid}.service,.pv .pv-card{break-inside:avoid}.contact-button{min-height:0;padding:0;background:none;color:var(--ink);text-decoration:underline}.contact-button::after{content:"\00a0 info@whir.pl"}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:0s!important}.drop{will-change:auto}}
     /* vendor/lenis.css, inlined to avoid a render-blocking request */
     html.lenis,html.lenis body{height:auto;} .lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip;} .lenis [data-lenis-prevent],.lenis [data-lenis-prevent-wheel],.lenis [data-lenis-prevent-touch],.lenis [data-lenis-prevent-vertical],.lenis [data-lenis-prevent-horizontal]{overscroll-behavior:contain;} .lenis.lenis-smooth iframe{pointer-events:none;} .lenis.lenis-autoToggle{transition-property:overflow;transition-duration:1ms;transition-behavior:allow-discrete;}
@@ -207,24 +215,77 @@
   document.addEventListener('DOMContentLoaded',function(){
     'use strict';
     var root=document.documentElement, main=document.getElementById('page'), route=document.querySelector('.route'), path=document.getElementById('routePath'), drop=document.querySelector('.drop'), trail=document.getElementById('routeTrail');
-    var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, sections=[].slice.call(main.querySelectorAll('section')), points=[].slice.call(main.querySelectorAll('[data-line-point]')), steps=[].slice.call(main.querySelectorAll('[data-step]'));
+    var reduceMql=matchMedia('(prefers-reduced-motion: reduce)'), reduce=reduceMql.matches;
+    var finePointer=matchMedia('(any-pointer: fine)').matches, coarse=matchMedia('(pointer: coarse)').matches;
+    var sections=[].slice.call(main.querySelectorAll('section')), points=[].slice.call(main.querySelectorAll('[data-line-point]')), steps=[].slice.call(main.querySelectorAll('[data-step]'));
     var desktopNav=[].slice.call(document.querySelectorAll('.section-nav button')), mobileNav=[].slice.call(document.querySelectorAll('.index-list button')), index=document.querySelector('.mobile-index'), indexToggle=document.querySelector('.index-toggle'), cut=document.querySelector('.cut');
-    var lenis=!reduce&&window.Lenis?new Lenis({duration:0.8,smoothWheel:true,syncTouch:false}):null;
-    var active=0,lockUntil=0,layout=[],samples=[],total=0,dropLen=0,sectionTops=[],maxScroll=1,startY=0,endY=1,cutTimer=0,drawNeeded=true,running=false,lastBusy=0;
+    var lenis=!reduce&&finePointer&&window.Lenis?new Lenis({duration:0.8,smoothWheel:true,syncTouch:false}):null;
+    if(lenis&&lenis.virtualScroll){
+      var vs=lenis.virtualScroll;
+      window.removeEventListener('touchstart',vs.onTouchStart);
+      window.removeEventListener('touchmove',vs.onTouchMove);
+      window.removeEventListener('touchend',vs.onTouchEnd);
+      window.addEventListener('touchstart',function(){if(lenis&&lenis.isSmooth)lenis.reset();},{passive:true});
+      // Lenis overrules everything else while it glides, so the scrollbar (reported on <html>) and the scroll keys have to end the glide first.
+      window.addEventListener('pointerdown',function(e){if(e.target===document.documentElement&&lenis&&lenis.isSmooth)lenis.reset();},{passive:true});
+      window.addEventListener('keydown',function(e){if(e.key==='Tab')tabbed=true;else if(/^( |PageDown|PageUp|Home|End|ArrowDown|ArrowUp)$/.test(e.key)&&!e.defaultPrevented&&lenis&&lenis.isSmooth)lenis.reset();});
+      // Tab only scrolls when it lands on something in the page (in Safari it often lands nowhere).
+      var tabbed=false;
+      window.addEventListener('keyup',function(e){if(e.key==='Tab')tabbed=false;});
+      window.addEventListener('focusin',function(e){if(tabbed&&!e.target.closest('.section-nav')&&lenis&&lenis.isSmooth)lenis.reset();});
+    }
+    function orientKey(){return screen.orientation&&screen.orientation.type?screen.orientation.type:(window.orientation||0);}
+    // The CSS width: clientWidth plus a scrollbar. innerWidth alone is wrong while pinch-zoomed (Safari) and for a moment after Back (Chrome on phones reports the zoomed-out page, 4x too wide).
+    function winW(){var bar=innerWidth-root.clientWidth;return bar>0&&bar<=40?innerWidth:root.clientWidth;}
+    function winH(){return Math.round(innerHeight*winW()/Math.max(1,innerWidth));}
+    var viewW=winW(),viewH=winH(),docH=0,lastWinW=viewW,lastAngle=orientKey(),lastMainW=0,lastMainH=0;
+    var active=0,lockUntil=0,layout=[],samples=[],total=0,dropLen=0,sectionTops=[],maxScroll=1,startY=0,endY=1,cutTimer=0,drawNeeded=true,running=false,lastBusy=0,rafId=0,measureRaf=0,rotTimer=0,pointerNear=false,spot=null,spotW=0,left=null,seenY=0;
+    var routeX=null,routeY=null,routeStep=2,routeN=0,ptBuf={x:0,y:0};
+    var lastTx=NaN,lastTy=NaN,lastScale=NaN,trailShown=false,lastTrailOff='';
     var themeButton=document.querySelector('.theme');
     try{if(localStorage.getItem('dm-theme')==='dark')root.dataset.theme='dark';}catch(e){}
     function updateTheme(){var dark=root.dataset.theme==='dark',tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',dark?'#111315':'#F7F8F9');themeButton.setAttribute('aria-pressed',dark?'true':'false');themeButton.setAttribute('aria-label',dark?'Włącz tryb jasny':'Włącz tryb ciemny');drawNeeded=true;}
-    updateTheme();themeButton.addEventListener('click',function(){root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('dm-theme',root.dataset.theme);}catch(e){}updateTheme();});
+    updateTheme();themeButton.addEventListener('click',function(){root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('dm-theme',root.dataset.theme);}catch(e){}updateTheme();wake();});
     var projectMount=document.getElementById('projectMount'),projectId='grid';
     function renderProjects(id,save){if(!window.ProjectVariants)return;var ok=window.ProjectVariants.list.some(function(v){return v.id===id;});if(!ok)id='grid';projectId=id;window.ProjectVariants.render(id,projectMount,window.PROTO_PROJECTS||[],'');if(window.__v6measure)window.__v6measure();return id;}
     window.setProjectVariant=function(id){return renderProjects(id,true);};
     function setActive(i){if(i===active)return;active=i;desktopNav.concat(mobileNav).forEach(function(b){if(Number(b.dataset.go)===i)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});}
     function closeIndex(){index.classList.remove('open');indexToggle.setAttribute('aria-expanded','false');}
     indexToggle.addEventListener('click',function(){var open=!index.classList.contains('open');index.classList.toggle('open',open);indexToggle.setAttribute('aria-expanded',open?'true':'false');});
-    function scrollToSection(i,immediate){var target=sections[i];if(lenis)lenis.scrollTo(target,{immediate:immediate,duration:0.8});else target.scrollIntoView({behavior:immediate||reduce?'auto':'smooth',block:'start'});}
-    function go(i){if(i<0||i>=sections.length)return;var far=Math.abs(i-active)>1;setActive(i);closeIndex();clearTimeout(cutTimer);if(far&&!reduce){cut.className='cut show';lockUntil=performance.now()+500;cutTimer=setTimeout(function(){scrollToSection(i,true);dropLen=lengthAtY(startY+(endY-startY)*Math.min(1,scrollY/maxScroll));placeDrop(true);drawNeeded=true;cut.className='cut leave';cutTimer=setTimeout(function(){cut.className='cut';},260);},150);}else{lockUntil=performance.now()+(reduce?0:900);scrollToSection(i,reduce||far);if(reduce){dropLen=lengthAtY(startY+(endY-startY)*Math.min(1,scrollY/maxScroll));placeDrop(true);}}}
+    function scrollToSection(i,immediate){var target=sections[i];if(lenis){lenis.scrollTo(target,{immediate:immediate,duration:0.8});wake();}else target.scrollIntoView({behavior:immediate||reduce?'auto':'smooth',block:'start'});}
+    function go(i){if(i<0||i>=sections.length)return;
+      // A second click while the cover is up: same target, let it finish; another target, keep the cover and go there.
+      var covered=cut.className==='cut show';if(covered&&i===active){closeIndex();return;}
+      var far=covered||Math.abs(i-active)>1;setActive(i);closeIndex();clearTimeout(cutTimer);if(cut.className==='cut leave')cut.className='cut';
+      if(far&&!reduce){cut.className='cut show';lockUntil=performance.now()+500;cutTimer=setTimeout(function(){scrollToSection(i,true);dropLen=lengthAtY(startY+(endY-startY)*Math.min(1,scrollY/maxScroll));placeDrop(true);drawNeeded=true;wake();cut.className='cut leave';cutTimer=setTimeout(function(){cut.className='cut';},260);},150);}else{cut.className='cut';lockUntil=performance.now()+(reduce?0:900);scrollToSection(i,reduce||far);if(reduce){dropLen=lengthAtY(startY+(endY-startY)*Math.min(1,scrollY/maxScroll));placeDrop(true);drawNeeded=true;wake();}}}
     desktopNav.concat(mobileNav).forEach(function(b){b.addEventListener('click',function(){go(Number(b.dataset.go));});});
     document.addEventListener('keydown',function(e){if(e.key==='Escape')closeIndex();});
+    // Firefox leaves a tabbed-to control under the fixed bar and ignores scroll-margin there.
+    document.addEventListener('keyup',function(e){if(e.key!=='Tab')return;var c=document.activeElement;if(!c||!c.closest('section')||!/^(A|BUTTON|INPUT)$/.test(c.tagName))return;var r=c.getBoundingClientRect(),clear=document.querySelector('.top-bar').offsetHeight+12;if(r.top<clear-1&&r.height<innerHeight-clear)window.scrollBy({top:r.top-clear,behavior:'instant'});});
+    function resampleRoute(rawS,rawX,rawY){
+      var len=rawS.length?rawS[rawS.length-1]:0;
+      if(!(len>0)||rawS.length<2){routeN=0;routeX=routeY=null;return 0;}
+      var n=Math.ceil(len/2)+1,st=len/(n-1),rx=new Float64Array(n),ry=new Float64Array(n),k=1,m=rawS.length;
+      rx[0]=rawX[0];ry[0]=rawY[0];
+      for(var i=1;i<n-1;i++){
+        var s=i*st;
+        while(k<m-1&&rawS[k]<s)k++;
+        var s0=rawS[k-1],s1=rawS[k],f=s1>s0?(s-s0)/(s1-s0):0;
+        rx[i]=rawX[k-1]+(rawX[k]-rawX[k-1])*f;
+        ry[i]=rawY[k-1]+(rawY[k]-rawY[k-1])*f;
+      }
+      rx[n-1]=rawX[m-1];ry[n-1]=rawY[m-1];
+      routeX=rx;routeY=ry;routeStep=st;routeN=n;
+      return len;
+    }
+    function pointAtCached(l,out){
+      out=out||{x:0,y:0};
+      if(routeN<2||!(total>0)){out.x=routeN?routeX[0]:0;out.y=routeN?routeY[0]:0;return out;}
+      var f=Math.max(0,Math.min(routeN-1,l/routeStep)),i=Math.min(routeN-2,f|0),r=f-i;
+      out.x=routeX[i]+(routeX[i+1]-routeX[i])*r;
+      out.y=routeY[i]+(routeY[i+1]-routeY[i])*r;
+      return out;
+    }
     // Keep each paragraph on one side of the seam. Coordinates are main-relative.
     function buildMobileRoute({W,obstacles,markers,endPin,startY}){
       const clusters=[];
@@ -240,16 +301,40 @@
         const right=(clusters.length-i)%2===0;
         c.x=Math.max(18,Math.min(W-18,right?c.right+30:c.left-30));
       });
-      const points=[];
+      const points=[],rawS=[],rawX=[],rawY=[];
       let d='',length=0;
+      function pushRaw(x,y){
+        const k=rawS.length;
+        if(!k){rawS.push(0);rawX.push(x);rawY.push(y);return;}
+        const ds=Math.hypot(x-rawX[k-1],y-rawY[k-1]);
+        if(ds<1e-6)return;
+        rawS.push(rawS[k-1]+ds);rawX.push(x);rawY.push(y);
+      }
       function add(x,y,r=0,sweep=0){
         const prev=points[points.length-1];
-        if(!prev)d='M '+x+' '+y;
+        if(!prev){d='M '+x+' '+y;pushRaw(x,y);}
         else{
           const chord=Math.hypot(x-prev.x,y-prev.y);
           if(chord<1e-6)return;
-          length+=r?2*r*Math.asin(Math.min(1,chord/(2*r))):chord;
+          const arcLen=r?2*r*Math.asin(Math.min(1,chord/(2*r))):chord;
+          length+=arcLen;
           d+=(r?' A '+r+' '+r+' 0 0 '+sweep:' L ')+' '+x+' '+y;
+          if(!r)pushRaw(x,y);
+          else{
+            const dx=x-prev.x,dy=y-prev.y,rr=Math.max(r,chord/2);
+            const h=Math.sqrt(Math.max(0,rr*rr-chord*chord/4))*(sweep?-1:1);
+            const cx=(prev.x+x)/2+h*dy/chord,cy=(prev.y+y)/2-h*dx/chord;
+            const a0=Math.atan2(prev.y-cy,prev.x-cx);
+            let da=Math.atan2(y-cy,x-cx)-a0;
+            if(sweep&&da<0)da+=2*Math.PI;
+            if(!sweep&&da>0)da-=2*Math.PI;
+            const segs=Math.max(8,Math.ceil(arcLen/2));
+            for(let k=1;k<segs;k++){
+              const ang=a0+da*k/segs;
+              pushRaw(cx+rr*Math.cos(ang),cy+rr*Math.sin(ang));
+            }
+            pushRaw(x,y);
+          }
         }
         points.push({x,y,length});
       }
@@ -284,7 +369,7 @@
         if(p&&!p.el)p.el=m.el;
       }
       points[points.length-1].el=endPin.el;
-      return {points,d};
+      return {points,d,rawS,rawX,rawY};
     }
     // Allocate scroll to horizontal travel too. Bound the virtual coordinate
     // at each joint so a dense group of crossings cannot push it off screen.
@@ -327,16 +412,18 @@
       });
     }
     function mobileLayout(mr){
-      const obstacles=[],range=document.createRange(),walker=document.createTreeWalker(main,NodeFilter.SHOW_TEXT);
+      const obstacles=[],range=document.createRange(),walker=document.createTreeWalker(main,NodeFilter.SHOW_TEXT),visCache=new Map();
       function visible(el){
-        if(el.closest('svg,noscript,[aria-hidden="true"]'))return false;
-        const style=getComputedStyle(el);
-        if(style.display==='none'||style.visibility==='hidden'||+style.opacity===0)return false;
-        for(;el&&el!==main;el=el.parentElement){
-          const pos=getComputedStyle(el).position;
-          if(pos==='fixed'||pos==='sticky')return false;
+        if(!el||el===main)return true;
+        if(visCache.has(el))return visCache.get(el);
+        let ok=!el.closest('svg,noscript,[aria-hidden="true"]');
+        if(ok){
+          const style=getComputedStyle(el);
+          if(style.display==='none'||style.visibility==='hidden'||+style.opacity===0||style.position==='fixed'||style.position==='sticky')ok=false;
+          else ok=visible(el.parentElement);
         }
-        return true;
+        visCache.set(el,ok);
+        return ok;
       }
       function collect(r){
         obstacles.push([r.left-mr.left,r.top-mr.top,r.right-mr.left,r.bottom-mr.top]);
@@ -401,31 +488,48 @@
       return best;
     }
     function measure(){
+      var w=winW(),h=winH();
       // Skip transient tiny viewports (Chromium full-page capture reports 1x1); the next resize rebuilds.
-      if(innerWidth<200||innerHeight<120)return;
-      var mr=main.getBoundingClientRect(), mobile=innerWidth<=760, d='';
+      if(w<200||h<120)return;
+      var cw=root.clientWidth,turned=coarse&&cw!==spotW&&spot;if(turned&&(!left||Math.abs(seenY-left.rest)>2))left={w:spotW,y:seenY};spotW=cw;
+      viewW=w;viewH=h;lastWinW=w;lastAngle=orientKey();
+      var mr=main.getBoundingClientRect(), mobile=w<=760, d='';
+      lastMainW=Math.round(mr.width);lastMainH=Math.round(mr.height);
       mainLeft=mr.left+scrollX;mainTop=mr.top+scrollY;
-      route.setAttribute('viewBox','0 0 '+main.clientWidth+' '+main.scrollHeight);
+      route.setAttribute('viewBox','0 0 '+main.clientWidth+' '+main.clientHeight);// not scrollHeight: that still counts the zipper at its old spot
       var weave=mobile&&mobileLayout(mr);
       layout=mobile?weave.points:points.map(function(el){
         var r=el.getBoundingClientRect();
         return {x:r.left+r.width/2-mr.left,y:r.top+r.height/2-mr.top,el:el};
       });
-      if(mobile){d=weave.d;path.setAttribute('d',d);}
-      else{
-        var boxes=desktopObstacles(mr);
-        layout.forEach(function(p,i){
-          if(!i){d='M '+p.x+' '+p.y;p.length=0;return;}
-          var c=desktopLeg(layout[i-1],p,i===layout.length-1,boxes);
-          d+=' C '+c[0]+' '+c[1]+' '+c[2]+' '+c[3]+' '+p.x+' '+p.y;
-          path.setAttribute('d',d);p.length=path.getTotalLength();
-        });
-      }
-      trail.setAttribute('d',d);total=path.getTotalLength();trail.style.strokeDasharray=String(total);
-      samples=[];
-      maxScroll=Math.max(1,document.documentElement.scrollHeight-innerHeight);
       if(mobile){
-        samples=mobileProgress(layout,total,innerHeight,maxScroll,mainTop);
+        d=weave.d;path.setAttribute('d',d);
+        total=resampleRoute(weave.rawS,weave.rawX,weave.rawY);
+      }else{
+        var rawS=[],rawX=[],rawY=[],boxes=desktopObstacles(mr);
+        layout.forEach(function(p,i){
+          if(!i){d='M '+p.x+' '+p.y;p.length=0;rawS.push(0);rawX.push(p.x);rawY.push(p.y);return;}
+          var prev=layout[i-1],c=desktopLeg(prev,p,i===layout.length-1,boxes);
+          d+=' C '+c[0]+' '+c[1]+' '+c[2]+' '+c[3]+' '+p.x+' '+p.y;
+          for(var k=1;k<=128;k++){
+            var u=k/128,r=1-u;
+            var qx=k===128?p.x:r*r*r*prev.x+3*r*r*u*c[0]+3*r*u*u*c[2]+u*u*u*p.x;
+            var qy=k===128?p.y:r*r*r*prev.y+3*r*r*u*c[1]+3*r*u*u*c[3]+u*u*u*p.y;
+            var idx=rawS.length,ds=Math.hypot(qx-rawX[idx-1],qy-rawY[idx-1]);
+            if(ds>1e-6){rawS.push(rawS[idx-1]+ds);rawX.push(qx);rawY.push(qy);}
+          }
+          p.length=rawS[rawS.length-1];
+        });
+        path.setAttribute('d',d);
+        total=resampleRoute(rawS,rawX,rawY);
+      }
+      trail.setAttribute('d',d);trail.style.strokeDasharray=String(total);lastTrailOff='';
+      samples=[];
+      drop.style.transform='none';// left at its old spot, the zipper itself would count as page height when the page gets shorter; placeDrop(true) puts it back below
+      docH=root.scrollHeight;
+      maxScroll=Math.max(1,docH-h);
+      if(mobile){
+        samples=mobileProgress(layout,total,h,maxScroll,mainTop);
       }else{
         var count=Math.max(2,Math.ceil(total/8));
         for(var j=0,leg=1;j<=count;j++){
@@ -439,6 +543,12 @@
       startY=layout[0].y;
       endY=layout[layout.length-1].y;
       sectionTops=sections.map(function(el){return el.getBoundingClientRect().top+scrollY;});
+      if(turned){
+        var spotY=left.w===cw?left.y:turned.top?0:Math.max(0,Math.min(maxScroll,sectionTops[turned.i]+turned.f*sectionSpan(turned.i)-h*.38));
+        if(lenis){lenis.resize();lenis.scrollTo(spotY,{immediate:true,force:true});}else window.scrollTo(0,spotY);
+        // Turned and turned back without scrolling: returns to the exact spot, also where the turned page was too short to reach it.
+        left.rest=seenY=scrollY;
+      }
       steps.forEach(function(el){
         var marker=el.querySelector('[data-line-point]');
         var found=layout.find(function(p){return p.el===marker;});
@@ -448,6 +558,16 @@
       placeDrop(true);resizeDrop();syncTrail();
       if(dropVariant&&dropVariant.relayout)dropVariant.relayout();
     }
+    function sectionSpan(i){return Math.max(1,(i+1<sectionTops.length?sectionTops[i+1]:docH)-sectionTops[i]);}
+    // Where the reader is, as section + fraction, so turning the phone keeps the same passage on screen.
+    // Uses the layout width, because innerWidth on iPhones also changes with pinch zoom. Ignored while the width is already new: the browser moves the page itself before the resize event.
+    function rememberSpot(){
+      if(root.clientWidth!==spotW||!sectionTops.length)return;
+      var y=scrollY,line=y+viewH*.38,i=0;
+      for(var k=1;k<sectionTops.length;k++)if(line>=sectionTops[k])i=k;
+      seenY=y;spot={top:y<=2,i:i,f:(line-sectionTops[i])/sectionSpan(i)};
+    }
+    function scheduleMeasure(){if(!measureRaf)measureRaf=requestAnimationFrame(function(){measureRaf=0;measure();});}
     function lengthAtY(y){
       if(y<=startY)return 0;
       if(y>=endY)return total;
@@ -461,16 +581,23 @@
     }
     // Match the zipper viewport to its swing envelope. The SVG viewBox
     // tracks the host size 1:1, so the teeth, slider and tab keep their scale.
-    function dropSize(){return innerWidth<=760?(variantId==='zamek'?36:48):176;}
-    function placeDrop(force){
+    function dropSize(){return viewW<=760?(variantId==='zamek'?36:48):176;}
+    function placeDrop(force,dt){
       if(!total)return;
-      var p=path.getPointAtLength(dropLen),size=dropSize(),finish=innerWidth<=760?48:176,settle=Math.max(0,Math.min(1,(dropLen-(total-finish))/finish)),scale=1-.74*settle;
-      var left=p.x-size/2;drop.style.transform='translate3d('+left+'px,'+(p.y-size/2)+'px,0) scale('+scale+')';
-      var velocity=force?0:Math.max(-1,Math.min(1,(dropLen-lastDropLen)/22));
+      var p=pointAtCached(dropLen,ptBuf),size=dropSize(),finish=viewW<=760?48:176,settle=Math.max(0,Math.min(1,(dropLen-(total-finish))/finish)),scale=1-.74*settle;
+      var left=p.x-size/2,top=p.y-size/2;
+      if(force||Math.abs(left-lastTx)>.01||Math.abs(top-lastTy)>.01||Math.abs(scale-lastScale)>.0005){
+        drop.style.transform='translate3d('+left.toFixed(2)+'px,'+top.toFixed(2)+'px,0) scale('+scale.toFixed(4)+')';
+        lastTx=left;lastTy=top;lastScale=scale;
+      }
+      var velocity=force?0:Math.max(-1,Math.min(1,(dropLen-lastDropLen)/22*(dt?16.7/Math.max(4,dt):1)));
       var dx=p.x-dropX,dy=p.y-dropY,distance=Math.sqrt(dx*dx+dy*dy);
       if(!force&&distance>.001){var direction=velocity<0?-1:1;tangentX=dx/distance*direction;tangentY=dy/distance*direction;}
       dropX=p.x;dropY=p.y;lastDropLen=dropLen;scrollVelocity=velocity;
-      if(steps.length)steps.forEach(function(el){var progress=Math.max(0,Math.min(1,(dropLen-(el._pathLength-135))/135));el.style.setProperty('--p',progress.toFixed(3));});
+      if(steps.length)steps.forEach(function(el){
+        var progress=Math.max(0,Math.min(1,(dropLen-(el._pathLength-135))/135)),val=progress.toFixed(3);
+        if(el._p!==val){el._p=val;el.style.setProperty('--p',val);}
+      });
     }
     var avg=16.7,lastFrame=0,lastDropLen=0,scrollVelocity=0;
     var mainLeft=0,mainTop=0,dropX=0,dropY=0,tangentX=0,tangentY=1;
@@ -481,62 +608,96 @@
     var OLD_G=['ferro','mercury','trail','lite'],layer=document.getElementById('travellerLayer'),loadToken=0;
     function validVariant(id){return OLD_G.indexOf(id)>=0||(window.Travellers&&window.Travellers.has(id));}
     function marks(){var out=[];layout.forEach(function(p){var sec=p.el.closest('section');out.push({len:p.length||0,x:p.x,y:p.y,section:sections.indexOf(sec),id:sec?sec.id:''});});return out;}
-    var travellerEnv={layer:layer,routePath:path,routeSvg:route,main:main,marks:marks,total:function(){return total;},pointAt:function(l){return path.getPointAtLength(Math.max(0,Math.min(total,l)));}};
-    function clearDrop(){if(dropVariant)dropVariant.destroy();dropVariant=null;while(drop.firstChild)drop.removeChild(drop.firstChild);while(layer.firstChild)layer.removeChild(layer.firstChild);path.removeAttribute('style');drop.removeAttribute('style');placeDropSafe();}
+    var travellerEnv={
+      layer:layer,routePath:path,routeSvg:route,main:main,marks:marks,
+      total:function(){return total;},
+      wake:function(){drawNeeded=true;wake();},
+      samples:function(){return routeN>=2?{x:routeX,y:routeY,step:routeStep,n:routeN,total:total}:null;},
+      pointAt:function(l){return pointAtCached(Math.max(0,Math.min(total,l)));}
+    };
+    function clearDrop(){if(dropVariant)dropVariant.destroy();dropVariant=null;while(drop.firstChild)drop.removeChild(drop.firstChild);while(layer.firstChild)layer.removeChild(layer.firstChild);path.removeAttribute('style');drop.removeAttribute('style');lastTx=lastTy=lastScale=NaN;placeDropSafe();}
     function placeDropSafe(){if(total)placeDrop(true);}
     function syncTrail(){
       var show=!!(dropVariant&&dropVariant.wantsTrail&&total>0&&dropLen>0);
-      trail.style.display=show?'block':'none';
-      if(show)trail.style.strokeDashoffset=String(total-Math.max(0,Math.min(total,dropLen)));
+      if(show!==trailShown){trailShown=show;trail.style.display=show?'block':'none';}
+      if(show){
+        var off=(total-Math.max(0,Math.min(total,dropLen))).toFixed(2);
+        if(off!==lastTrailOff){lastTrailOff=off;trail.style.strokeDashoffset=off;}
+      }
     }
     function resizeDrop(){if(dropVariant&&dropVariant.resize)dropVariant.resize(dropSize(),Math.min(devicePixelRatio||1,1.5));drawNeeded=true;wake();}
-    function wake(){lastBusy=performance.now();if(!running&&!document.hidden){running=true;lastFrame=0;requestAnimationFrame(frame);}}
+    function stopLoop(){if(rafId){cancelAnimationFrame(rafId);rafId=0;}running=false;lastFrame=0;slowVisibleMs=0;}
+    function wake(){if(!running&&!document.hidden){running=true;lastFrame=0;rafId=requestAnimationFrame(frame);}}
     function selectVariant(id,save){
       if(!validVariant(id))return false;
-      
       var token=++loadToken;
       if(OLD_G.indexOf(id)<0){
         window.Travellers.load(id,function(err){
           if(token!==loadToken)return;
           if(err){console.warn('V6 traveller '+id+' failed to load: '+err.message);return selectVariant('lite',false);}
           clearDrop();
-          var env={reduce:reduce,mobile:innerWidth<=760};for(var k in travellerEnv)env[k]=travellerEnv[k];
+          var env={reduce:reduce,mobile:viewW<=760};for(var k in travellerEnv)env[k]=travellerEnv[k];
           try{dropVariant=window.Travellers.create(id,drop,env);}catch(e){console.warn('V6 traveller '+id+' crashed: '+e.message);return selectVariant('lite',false);}
-          variantId=id;drop.setAttribute('data-variant',id);slowVisibleMs=0;avg=16.7;resizeDrop();if(dropVariant.relayout)dropVariant.relayout();syncTrail();
+          variantId=id;drop.setAttribute('data-variant',id);slowVisibleMs=0;avg=16.7;placeDropSafe();resizeDrop();if(dropVariant.relayout)dropVariant.relayout();syncTrail();
         });
         return id;
       }
       var chosen=lowEnd?'lite':id;
       if(chosen!==id)fallbackNotice('low-end guard');
       clearDrop();
-      dropVariant=window.DropVariants.create(chosen,drop,{reduce:reduce,mobile:innerWidth<=760});
+      dropVariant=window.DropVariants.create(chosen,drop,{reduce:reduce,mobile:viewW<=760});
       variantId=dropVariant.isLite?'lite':chosen;
       if(dropVariant.isLite&&chosen!=='lite'){lowEnd=true;fallbackNotice(dropVariant.fallbackReason||'WebGL unavailable');}
       drop.setAttribute('data-variant',variantId);slowVisibleMs=0;avg=16.7;
-      resizeDrop();syncTrail();return variantId;
+      placeDropSafe();resizeDrop();syncTrail();return variantId;
     }
     window.setDropVariant=function(id){var r=selectVariant(id,true);return r;};
     selectVariant(validVariant('zamek') ? 'zamek' : 'lite', false);
-    function clearPointer(){pointerX=null;pointerY=null;}
+    if(reduceMql.addEventListener)reduceMql.addEventListener('change',function(){
+      reduce=reduceMql.matches;
+      if(reduce&&lenis){lenis.destroy();lenis=null;}
+      if(variantId)selectVariant(variantId,false);
+      drawNeeded=true;wake();
+    });
+    function clearPointer(){
+      var had=pointerX!==null;
+      pointerX=null;pointerY=null;
+      if(pointerNear||(had&&dropVariant&&!dropVariant.pointerRadius)){pointerNear=false;lastBusy=performance.now();wake();}
+    }
     window.addEventListener('pointermove',function(e){
-      if((e.pointerType==='mouse'||e.pointerType==='pen')&&e.clientX>=0&&e.clientY>=0&&e.clientX<=innerWidth&&e.clientY<=innerHeight){pointerX=e.clientX;pointerY=e.clientY;}else clearPointer();
+      if((e.pointerType==='mouse'||e.pointerType==='pen')&&e.clientX>=0&&e.clientY>=0&&e.clientX<=viewW&&e.clientY<=viewH){
+        pointerX=e.clientX;pointerY=e.clientY;
+        if(reduce||viewW<=760||!total)return;
+        var sx=mainLeft+dropX-scrollX,sy=mainTop+dropY-scrollY;
+        if(sy<=-90||sy>=viewH+90)return;
+        var rad=dropVariant&&dropVariant.pointerRadius;
+        if(rad){
+          var dx=pointerX-sx,dy=pointerY-sy;
+          if(dx*dx+dy*dy<=rad*rad){pointerNear=true;wake();}
+          else if(pointerNear){pointerNear=false;wake();}
+        }else{lastBusy=performance.now();wake();}
+      }else clearPointer();
     },{passive:true});
     window.addEventListener('pointerdown',function(e){if(e.pointerType==='touch')clearPointer();},{passive:true});
     document.addEventListener('pointerleave',clearPointer);
     document.documentElement.addEventListener('pointerleave',clearPointer);
     window.addEventListener('blur',clearPointer);
     function frame(t){
-      if(document.hidden){running=false;lastFrame=0;slowVisibleMs=0;return;}
-      if(lenis)lenis.raf(t);
+      rafId=0;
+      if(document.hidden){stopLoop();return;}
+      // After a sleep Lenis would count the whole pause as one frame and jump straight to its target.
+      if(lenis){if(!lastFrame)lenis.time=t-16.7;lenis.raf(t);}
       var elapsed=lastFrame?Math.max(0,t-lastFrame):16.7,dt=Math.min(100,elapsed);lastFrame=t;
-      var y=scrollY,target=lengthAtY(startY+(endY-startY)*Math.min(1,y/maxScroll));
-      if(dropLen!==target||drawNeeded||(lenis&&lenis.isScrolling))lastBusy=t;
+      var y=scrollY,target=lengthAtY(startY+(endY-startY)*Math.min(1,y/maxScroll)),prevLen=dropLen;
       // Mobile progress already accounts for the viewport. A second easing
       // here would drag the slider above it during sustained touch scrolling.
-      dropLen=reduce||innerWidth<=760?target:dropLen+(target-dropLen)*(1-Math.exp(-dt/105));if(Math.abs(target-dropLen)<.05)dropLen=target;
-      placeDrop(false);
-      if(t>lockUntil){var current=0;for(var i=0;i<sectionTops.length;i++)if(y+innerHeight*.38>=sectionTops[i])current=i;setActive(current);}
-      var screenX=mainLeft+dropX-scrollX,screenY=mainTop+dropY-y,visible=total&&screenY>-90&&screenY<innerHeight+90;
+      dropLen=reduce||viewW<=760?target:dropLen+(target-dropLen)*(1-Math.exp(-dt/105));if(Math.abs(target-dropLen)<.05)dropLen=target;
+      var dropMoved=Math.abs(dropLen-prevLen)>.001,lenisMoving=!!(lenis&&lenis.isSmooth);
+      placeDrop(false,dt);
+      // Jumped far away (Home key, logo link, scrollbar): put the zipper there at once instead of easing it across the page.
+      if(!lenisMoving&&dropLen!==target&&(mainTop+dropY-y<=-90||mainTop+dropY-y>=viewH+90)){dropLen=target;dropMoved=true;placeDrop(true);}
+      if(t>lockUntil){var current=0;for(var i=0;i<sectionTops.length;i++)if(y+viewH*.38>=sectionTops[i])current=i;setActive(current);}
+      var screenX=mainLeft+dropX-scrollX,screenY=mainTop+dropY-y,visible=!!(total&&screenY>-90&&screenY<viewH+90);
       if(dropVariant&&dropVariant.isLite&&!dropVariant.isTraveller&&variantId!=='lite'){
         variantId='lite';lowEnd=true;drawNeeded=true;drop.setAttribute('data-variant','lite');fallbackNotice(dropVariant.fallbackReason||'WebGL unavailable');
       }
@@ -544,24 +705,89 @@
         avg=avg*.96+dt*.04;slowVisibleMs=avg>24?slowVisibleMs+elapsed:0;
         if(slowVisibleMs>=2000){lowEnd=true;fallbackNotice('frame average above 24 ms for 2 seconds');selectVariant('lite',false);}
       }else{avg=16.7;slowVisibleMs=0;}
-      if(dropVariant&&visible&&(!reduce||drawNeeded)){
+      // Off screen the zipper itself can wait, but the teeth it leaves open or closed run through the whole page.
+      if(dropVariant&&(drawNeeded||dropMoved||(visible&&!reduce))){
         dropState.vel=scrollVelocity;dropState.dt=dt;dropState.dark=root.dataset.theme==='dark';
-        dropState.px=pointerX===null||innerWidth<=760?null:pointerX-screenX;
-        dropState.py=pointerY===null||innerWidth<=760?null:pointerY-screenY;
+        dropState.px=pointerX===null||viewW<=760?null:pointerX-screenX;
+        dropState.py=pointerY===null||viewW<=760?null:pointerY-screenY;
         dropState.tx=tangentX;dropState.ty=tangentY;dropState.len=dropLen;dropState.total=total;dropState.progress=total?dropLen/total:0;dropState.section=active;dropState.sx=screenX;dropState.sy=screenY;
         dropVariant.frame(t,dropState);drawNeeded=false;
       }
       syncTrail();
-      // Sleep once the route, Lenis and the traveller's springs have had time to settle; input wakes it again.
-      if(t-lastBusy<1500||(dropVariant&&!dropVariant.isTraveller&&!dropVariant.isLite))requestAnimationFrame(frame);else running=false;
+      if(!visible&&!lenisMoving){running=false;lastFrame=0;return;}
+      if(dropMoved||lenisMoving)lastBusy=t;
+      var variantAwake=false;
+      if(visible&&!reduce&&dropVariant){
+        if(!dropVariant.isTraveller&&!dropVariant.isLite)variantAwake=true;
+        else if(typeof dropVariant.awake==='boolean')variantAwake=dropVariant.awake;
+        else variantAwake=t-lastBusy<600;
+      }
+      if(lenisMoving||dropLen!==target||drawNeeded||variantAwake)rafId=requestAnimationFrame(frame);
+      else{running=false;lastFrame=0;}
     }
-    ['scroll','wheel','touchstart','touchmove','pointermove','pointerdown','keydown'].forEach(function(n){window.addEventListener(n,wake,{passive:true});});
-    window.addEventListener('resize',measure,{passive:true});window.addEventListener('load',measure,{once:true});if(document.fonts)document.fonts.ready.then(measure);document.addEventListener('visibilitychange',function(){drawNeeded=true;lastFrame=0;wake();});measure();wake();
-    window.__v6measure=measure;
+    window.addEventListener('scroll',wake,{passive:true});
+    if(coarse)window.addEventListener('scroll',rememberSpot,{passive:true});
+    if(lenis){window.addEventListener('wheel',wake,{passive:true});lenis.on('scroll',wake);}
+    window.addEventListener('resize',function(){
+      var w=winW(),h=winH(),ang=orientKey();
+      if(coarse&&w===lastWinW&&ang===lastAngle){
+        viewH=h;if(docH>0)maxScroll=Math.max(1,docH-h);
+        return;
+      }
+      lastWinW=w;lastAngle=ang;scheduleMeasure();
+    },{passive:true});
+    function onRotate(){
+      lastAngle=orientKey();scheduleMeasure();
+      clearTimeout(rotTimer);rotTimer=setTimeout(function(){lastWinW=winW();lastAngle=orientKey();scheduleMeasure();},180);
+    }
+    window.addEventListener('orientationchange',onRotate,{passive:true});
+    if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',onRotate);
+    if(window.ResizeObserver){
+      new ResizeObserver(function(entries){
+        var cr=entries[entries.length-1].contentRect,w=Math.round(cr.width),h=Math.round(cr.height);
+        if(w!==lastMainW||h!==lastMainH){lastMainW=w;lastMainH=h;scheduleMeasure();}
+      }).observe(main);
+    }
+    window.addEventListener('load',scheduleMeasure,{once:true});
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(scheduleMeasure);
+    document.addEventListener('visibilitychange',function(){if(document.hidden)stopLoop();else{drawNeeded=true;wake();}});
     var pInit=null;
     renderProjects(pInit||'grid',false);
+    window.__v6measure=scheduleMeasure;
+    measure();wake();
     var yr=document.querySelector('[data-year]');if(yr)yr.textContent=String(new Date().getFullYear());
   });
+  (function () {
+    // On a computer: zooming the page or resizing the window keeps the line being read where it is on the screen (same as in legal.js).
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+    // at: where on the screen that line is (0 top, 1 bottom); rest: where the page came to rest after the last change.
+    var root = document.documentElement, width = root.clientWidth, line = null, at = 0, rest = -9, timer = 0;
+    function note() {
+      timer = 0;
+      line = null;
+      if (window.scrollY < 2 || root.clientWidth !== width) return;
+      var best = Infinity, all = document.querySelectorAll('main h1,main h2,main h3,main p,main li,main dt,main dd');
+      for (var i = 0; i < all.length; i++) {
+        var box = all[i].getBoundingClientRect(), off = Math.abs(box.top / window.innerHeight - 0.3);
+        if (box.height && off < best) { best = off; line = all[i]; at = box.top / window.innerHeight; }
+      }
+    }
+    window.addEventListener('scroll', function () {
+      if (root.clientWidth !== width || Math.abs(window.scrollY - rest) <= 2) return;
+      rest = -9;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(note, 120);
+    }, { passive: true });
+    window.addEventListener('resize', function () {
+      if (root.clientWidth === width) return;
+      width = root.clientWidth;
+      // Still scrolling: no line has been noted for this place yet.
+      if (timer || !line || !line.isConnected) return;
+      window.scrollBy({ top: line.getBoundingClientRect().top - at * window.innerHeight, behavior: 'instant' });
+      rest = window.scrollY;
+    });
+    note();
+  })();
   </script>
 </body>
 </html>

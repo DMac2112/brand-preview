@@ -202,11 +202,19 @@
 
     function buildSamples(d) {
       if (!(total > 1)) { N = 0; return false; }
-      var n = Math.ceil(total / SSTEP) + 1, st = total / (n - 1), path = env.routePath;
-      SX = new Float64Array(n); SY = new Float64Array(n); TX = new Float64Array(n); TY = new Float64Array(n);
-      if (!small || !sampleRoute(d, SX, SY)) {
-        for (var i = 0; i < n; i++) { var p = path.getPointAtLength(i * st); SX[i] = p.x; SY[i] = p.y; }
+      var shared = env.samples && env.samples();
+      var n, st, path = env.routePath;
+      if (shared && shared.n >= 2 && shared.x && shared.y) {
+        n = shared.n; st = shared.step;
+        SX = shared.x; SY = shared.y;
+      } else {
+        n = Math.ceil(total / SSTEP) + 1; st = total / (n - 1);
+        SX = new Float64Array(n); SY = new Float64Array(n);
+        if (!sampleRoute(d, SX, SY)) {
+          for (var i = 0; i < n; i++) { var p = path.getPointAtLength(i * st); SX[i] = p.x; SY[i] = p.y; }
+        }
       }
+      TX = new Float64Array(n); TY = new Float64Array(n);
       var ltx = 0, lty = 1;
       for (var j = 0; j < n; j++) {
         var a = j > 0 ? j - 1 : 0, b = j < n - 1 ? j + 1 : n - 1;
@@ -354,9 +362,12 @@
       try {
         var m = TRE.exec(host.style.transform || '');
         if (!m || N < 2) return;
-        var cx = +m[1] + hostSize / 2, cy = +m[2] + hostSize / 2, best = 0, bd = Infinity;
+        var cx = +m[1] + hostSize / 2, cy = +m[2] + hostSize / 2;
+        if (!geomDirty && Number.isFinite(lastLen) && Math.abs(cx - Q.x) < 0.5 && Math.abs(cy - Q.y) < 0.5) return;
+        var best = 0, bd = Infinity;
         for (var i = 0; i < N; i++) { var dx = SX[i] - cx, dy = SY[i] - cy, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
-        poseAt(best * sstep, true);
+        lastLen = best * sstep; geomDirty = false;
+        poseAt(lastLen, true);
       } catch (e) {}
     }
     if (reduce) {
@@ -366,7 +377,7 @@
 
     // ---------- relayout ----------
     var relayoutTimer = 0, geomDirty = true, sleeping = false, lastLen = NaN, lastPx = null, lastPy = null;
-    var builtD = null, builtSmall;
+    var builtD = null, builtSmall, api;
     function rebuild() {
       relayoutTimer = 0;
       try {
@@ -382,20 +393,25 @@
         chunks = []; env.routePath.style.opacity = ''; routeHidden = false;
       }
       wSx = wSy = wSt = NaN; geomDirty = true; sleeping = false;
+      if (api) api.awake = !reduce;
       if (reduce) syncFromHost();
+      // The page's loop may already be asleep, and new teeth stay hidden until a frame places them.
+      if (env.wake) env.wake();
     }
 
     applyScale();
     renderTab(0);
 
-    return {
+    api = {
+      awake: !reduce,
+      pointerRadius: R_OUT + 16,
       resize: function (cssSize) {
         try {
           var size = cssSize || (small ? 48 : 176), half = size / 2, nextSmall = size < 100;
           hostSize = size;
           svg.setAttribute('viewBox', (-half) + ' ' + (-half) + ' ' + size + ' ' + size);
           if (nextSmall !== small) { small = nextSmall; C = config(small); N = 0; }
-          applyScale(); geomDirty = true; sleeping = false;
+          applyScale(); geomDirty = true; sleeping = false; api.awake = !reduce;
         } catch (e) {}
       },
       relayout: function () {
@@ -405,11 +421,15 @@
       frame: function (t, s) {
         try {
           var len = s.len || 0;
-          if (reduce) { poseAt(len, true); lastLen = len; geomDirty = false; return; }
+          if (reduce) {
+            if (geomDirty || !(Math.abs(len - lastLen) <= 0.02)) { poseAt(len, true); lastLen = len; geomDirty = false; }
+            api.awake = false;
+            return;
+          }
           var px = small || s.px == null ? null : s.px, py = small || s.py == null ? null : s.py;
           var vel = s.vel || 0, av = vel < 0 ? -vel : vel;
           var moved = geomDirty || !(Math.abs(len - lastLen) <= 0.02);
-          if (sleeping && !moved && px === lastPx && py === lastPy && av < 0.002) return;
+          if (sleeping && !moved && px === lastPx && py === lastPy && av < 0.002) { api.awake = false; return; }
           lastPx = px; lastPy = py;
           if (moved) { poseAt(len, false); lastLen = len; geomDirty = false; }
 
@@ -428,10 +448,10 @@
           tgt = psi.x + wrap(tgt - psi.x);
           step(psi, tgt, W_PSI, dt); step(ls, lsT, W_LS, dt);
 
-          if (!moved && Math.abs(psi.x - tgt) < 0.04 && Math.abs(psi.v) < 0.05 && Math.abs(ls.x - lsT) < 0.0006 && Math.abs(ls.v) < 0.001) {
+          if (av < 0.002 && Math.abs(psi.x - tgt) < 0.04 && Math.abs(psi.v) < 0.05 && Math.abs(ls.x - lsT) < 0.0006 && Math.abs(ls.v) < 0.001) {
             psi.x = tgt; psi.v = 0; ls.x = lsT; ls.v = 0;
-            renderTab(0.001); sleeping = true;
-          } else { sleeping = false; renderTab(0.2); }
+            renderTab(0.001); sleeping = true; api.awake = false;
+          } else { sleeping = false; api.awake = true; renderTab(0.2); }
         } catch (e) {}
       },
       destroy: function () {
@@ -441,5 +461,6 @@
         relayoutTimer = rafId = 0; onScroll = null; chunks = [];
       }
     };
+    return api;
   });
 })(typeof window !== 'undefined' ? window : {}, typeof document !== 'undefined' ? document : {});

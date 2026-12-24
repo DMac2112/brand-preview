@@ -3,13 +3,18 @@
    then runs down the left edge; every section heading is a stop on it. Self-hosted font, no third parties. */
 @font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 600;font-stretch:85% 100%;font-display:swap;src:url("fonts/instrument-sans-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 600;font-stretch:85% 100%;font-display:swap;src:url("fonts/instrument-sans-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* Arial scaled to the size of Instrument Sans, so text does not jump when the font arrives on a slow line. */
+@font-face{font-family:"Instrument Fallback";font-weight:400 500;src:local("Arial"),local("ArialMT");size-adjust:102%;ascent-override:95.1%;descent-override:24.5%;line-gap-override:0%}
+@font-face{font-family:"Instrument Fallback";font-weight:600;src:local("Arial Bold"),local("Arial-BoldMT");size-adjust:97.1%;ascent-override:99.9%;descent-override:25.7%;line-gap-override:0%}
+@font-face{font-family:"Instrument Fallback";font-weight:600;font-stretch:75% 85%;src:local("Arial Bold"),local("Arial-BoldMT");size-adjust:82.5%;ascent-override:117.6%;descent-override:30.3%;line-gap-override:0%}
 
-:root{--bg:#F7F8F9;--ink:#17191C;--steel:#8E959C;--steel-text:#5F666D;--mist:#E4E7EA;--gap:64px;--edge:max(6vw,40px);color-scheme:light}
+/* only: Chrome's own dark mode for sites would turn the outline around phone text white and make it unreadable */
+:root{--bg:#F7F8F9;--ink:#17191C;--steel:#8E959C;--steel-text:#5F666D;--mist:#E4E7EA;--gap:64px;--edge:max(6vw,40px);color-scheme:only light}
 :root[data-theme="dark"]{--bg:#111315;--ink:#ECEEF0;--steel:#7D848B;--steel-text:#8B9299;--mist:#1E2125;color-scheme:dark}
 
 *{box-sizing:border-box}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 "Instrument Sans",Arial,sans-serif;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 "Instrument Sans","Instrument Fallback",Arial,sans-serif;overflow-x:hidden}
 a{color:inherit;text-decoration:underline;text-decoration-color:var(--steel);text-decoration-thickness:1px;text-underline-offset:3px}
 a:hover{text-decoration-color:var(--ink)}
 a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
@@ -24,6 +29,8 @@ h1,h2{font-weight:600;font-stretch:85%;font-variation-settings:"wdth" 85;letter-
 .top{display:flex;align-items:center;gap:22px;padding:15px var(--edge) 0;min-height:58px}
 .top-name{font-size:14px;font-weight:600;text-decoration:none}
 .top-back{font-size:14px;color:var(--steel-text)}
+.top-name,.top-back{position:relative}
+.top-name::after,.top-back::after{content:"";position:absolute;inset:-12px -8px}
 .theme{position:relative;margin-left:auto;width:31px;height:31px;padding:0;border:1px solid var(--steel);border-radius:50%;background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .theme::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
 .theme svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}
@@ -40,7 +47,7 @@ h1,h2{font-weight:600;font-stretch:85%;font-variation-settings:"wdth" 85;letter-
 .doc::after{content:"";position:absolute;left:-8px;bottom:39px;width:17.5px;height:3px;background:var(--ink)}
 
 .doc-head{grid-area:head}
-.doc h1{font-size:clamp(44px,6.4vw,92px);line-height:.96;max-width:12ch}
+.doc h1{font-size:clamp(44px,6.4vw,92px);line-height:.96;max-width:6.697em}
 .updated{margin-top:22px;font-size:15px;color:var(--steel-text)}
 .gist{margin-top:56px}
 .doc-body{grid-area:body}
@@ -91,7 +98,7 @@ td code,p code{font-family:inherit;font-weight:600;background:var(--mist);paddin
 .site-foot{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 32px;padding:26px var(--edge) 34px;border-top:1px solid var(--mist);font-size:14px;line-height:1.4;color:var(--steel-text)}
 .site-foot p{margin:0}
 .site-foot nav{display:flex;flex-wrap:wrap;gap:6px 24px}
-.site-foot a{color:var(--ink)}
+.site-foot a{display:inline-block;padding-block:3px;margin-block:-3px;color:var(--ink)}
 .site-foot a[aria-current="page"]{text-decoration:none;color:var(--steel-text)}
 
 @media (max-width:1100px){
@@ -124,4 +131,4 @@ td code,p code{font-family:inherit;font-weight:600;background:var(--mist);paddin
   .site-foot{padding-bottom:40px}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-@media print{.top,.index,.route-in,.skip,.action{display:none}.doc{display:block;margin:0;padding:0 0 0 24px}.doc::before,.doc::after{display:none}.doc h2::before{left:-24px}}
+@media print{:root,:root[data-theme="dark"]{--bg:#fff;--ink:#17191C;--steel-text:#4A5057;--mist:#D5D9DD;color-scheme:light}@page{margin:16mm}h2,h3{break-after:avoid}.top,.index,.route-in,.skip,.action{display:none}.doc{display:block;margin:0;padding:0 0 0 24px}.doc::before,.doc::after{display:none}.doc h2::before{left:-24px}}

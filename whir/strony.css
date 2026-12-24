@@ -17,8 +17,8 @@
 /* page frame: one column, so the picture and the project list can use the full content width */
 .doc.page{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "shot" "body";max-width:1320px}
 .page .doc-head{display:grid;grid-template-columns:minmax(0,1fr);gap:28px 72px}
-.doc.page h1{font-size:clamp(33px,6vw,84px);max-width:17ch;hyphens:none;-webkit-hyphens:none;text-wrap:balance}
-.page .head-copy{max-width:46ch}
+.doc.page h1{font-size:clamp(33px,6vw,84px);max-width:9.486em;hyphens:none;-webkit-hyphens:none;text-wrap:balance}
+.page .head-copy{max-width:30.636em}
 .page .head-copy .lead{max-width:none}
 .page .visit{margin-top:6px}
 .page .visit a{display:inline-block;padding:10px 0;font-size:18px;font-weight:500}
@@ -39,11 +39,13 @@
 .shot-frame{--seam:100%;position:relative;border:1px solid var(--steel);background:var(--mist);line-height:0}
 .shot-frame img{display:block;width:100%;height:auto}
 .shot-frame .shot-przed{display:none}
-.shot.is-live .shot-frame{cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.shot.is-live .shot-frame{cursor:ew-resize;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;overflow:hidden;overflow:clip;overflow-clip-margin:26px}
+.shot.is-live .shot-po{pointer-events:none}
 .shot.is-live .shot-przed{display:block;position:absolute;inset:0;height:100%;object-fit:cover;object-position:top;clip-path:inset(0 calc(100% - var(--seam)) 0 0);pointer-events:none}
 .shot-range{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
-.shot-seam{position:absolute;top:0;bottom:0;left:var(--seam);width:2px;margin-left:-1px;background:var(--bg);box-shadow:0 0 0 1px var(--ink);pointer-events:none}
-.shot-grip{position:absolute;top:50%;left:-22px;display:grid;place-items:center;width:44px;height:44px;margin:-22px 0 0 1px;border:1px solid var(--ink);border-radius:50%;background:var(--bg);color:var(--ink)}
+.shot-seam{position:absolute;inset:0;transform:translateX(var(--seam));pointer-events:none}
+.shot-seam::before{content:"";position:absolute;top:0;bottom:0;left:-1px;width:2px;background:var(--bg);box-shadow:0 0 0 1px var(--ink)}
+.shot-grip{position:absolute;top:50%;left:-22px;display:grid;place-items:center;width:44px;height:44px;margin:-22px 0 0;border:1px solid var(--ink);border-radius:50%;background:var(--bg);color:var(--ink)}
 .shot-grip svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .shot-range:focus-visible ~ .shot-seam .shot-grip{outline:2px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--bg)}
 .shot-side{position:absolute;bottom:10px;padding:3px 9px;border:1px solid var(--steel);background:var(--bg);color:var(--ink);font-size:14px;font-weight:500;line-height:1.4;pointer-events:none;transition:opacity .2s}
@@ -100,12 +102,13 @@
 
 @media (max-width:1100px){
   .doc.page{grid-template-columns:minmax(0,1fr)}
-  .page .head-copy{max-width:56ch}
+  .page .head-copy{max-width:37.296em}
 }
 @media (max-width:760px){
   /* the h1 below already names the page; a longer trail would run into the route curve */
   .crumbs li:nth-child(3){display:none}
   .shot{margin-top:40px}
+  .shot.is-live .shot-frame{overflow-clip-margin:16px}
   .doc .work{grid-template-columns:minmax(0,1fr);gap:22px}
   .doc .work::before{width:15.5px;left:calc(-1 * var(--gap) - 7px)}
   .doc .work+.work{margin-top:56px}
@@ -114,5 +117,6 @@
   .work-3 img{width:64%}
   .shot-side{font-size:13px}
 }
+@media (max-width:319px){.doc.page h1{font-size:30px}.doc .work h3{font-size:.88em}}
 @media (prefers-reduced-motion:reduce){.shot-side{transition:none}}
-@media print{.shot-range,.shot-seam,.shot-side{display:none}.shot.is-live .shot-frame .shot-przed{display:none}.crumbs a::after{display:none}}
+@media print{.shot-range,.shot-seam,.shot-side{display:none}.shot.is-live :is(.shot-przed,figcaption){display:none!important}.crumbs a::after{display:none}}
