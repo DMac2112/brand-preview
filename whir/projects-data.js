@@ -3,13 +3,17 @@ window.PROTO_PROJECTS = [
   {
     "label": "RubiCall",
     "status": "Nasza pierwsza strona internetowa",
-    "description": "Zbudowaliśmy ją w\u00a0latach 2022–\u20602023 dla firmy zajmującej się sprzątaniem i\u00a0opieką nad nieruchomościami. Tak wyglądała, zanim zaczęliśmy korzystać z\u00a0AI.",
-    "image": "img/rubicall-desktop.webp",
+    "description": "Pierwsza wersja powstała w\u00a0latach 2022–\u20602023. Od tego czasu dużo się nauczyliśmy, więc w\u00a0grudniu 2026 zbudowaliśmy stronę od\u00a0nowa.",
+    "image": "img/rubicall-po-desktop.webp",
+    "before": {
+      "image": "img/rubicall-przed-desktop.webp",
+      "srcset": "img/rubicall-przed-960.webp 960w, img/rubicall-przed-desktop.webp 1652w"
+    },
     "url": "https://www.rubicall.co.uk/",
     "page": "/realizacje/rubicall",
-    "srcset": "img/rubicall-960.webp 960w, img/rubicall-desktop.webp 1652w",
+    "srcset": "img/rubicall-po-960.webp 960w, img/rubicall-po-desktop.webp 1652w",
     "width": 1652,
-    "height": 1191
+    "height": 1033
   },
   {
     "label": "Obsługa najmu krótkoterminowego",
