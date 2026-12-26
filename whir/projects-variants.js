@@ -168,9 +168,10 @@
       function paint() {
         d.paint = 0;
         var rect = box.getBoundingClientRect();
-        // The line keeps its distance from the finger at first and slides under it over 120 pixels,
-        // so a handle caught off-centre never jumps and both ends stay in reach.
-        var x = d.xNow - d.off * Math.max(0, 1 - Math.abs(d.xNow - d.x) / 120);
+        // The line keeps its distance from the finger at first and slides under it within 120 pixels,
+        // or sooner when the edge is closer: no jump off-centre, and both ends stay in reach.
+        var gone = d.xNow - d.x, room = Math.max(1, Math.min(120, gone < 0 ? d.x - rect.left : rect.right - d.x));
+        var x = d.xNow - d.off * Math.max(0, 1 - Math.abs(gone) / room);
         if (rect.width) set(100 * (x - rect.left) / rect.width);
       }
       if (up) {
