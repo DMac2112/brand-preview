@@ -103,6 +103,8 @@
 /* closing block, shared by all four pages */
 .doc .cta .button{display:inline-flex;align-items:center;min-height:48px;margin-top:26px;padding:0 26px;border:1.5px solid var(--ink);color:var(--ink);font-weight:600;text-decoration:none}
 .doc .cta .button:hover{background:var(--ink);color:var(--bg)}
+/* people without a mail app get the address itself: one tap selects all of it */
+.doc .cta .cta-mail{width:max-content;margin-top:16px;font-weight:600;user-select:all;-webkit-user-select:all}
 
 /* footer: second link group */
 .site-foot a{display:inline-block;padding:12px 0}

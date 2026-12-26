@@ -74,7 +74,8 @@
       if (observer) observer.disconnect();
       visible = false;
       pause();
-      var limit = .7 * Math.min(1, innerHeight / box.offsetHeight);
+      // On a laptop the page opens with about 40% of the picture on screen: enough to start.
+      var limit = .35 * Math.min(1, innerHeight / box.offsetHeight);
       observer = new IntersectionObserver(function (entries) {
         visible = entries[entries.length - 1].intersectionRatio >= limit;
         play();
