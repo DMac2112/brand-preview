@@ -38,17 +38,24 @@
 .shot{grid-area:shot;margin:56px 0 0;min-width:0}
 .shot-frame{--seam:100%;position:relative;border:1px solid var(--steel);background:var(--mist);line-height:0}
 .shot-frame img{display:block;width:100%;height:auto}
+.shot-frame picture{display:contents}
 .shot-frame .shot-przed{display:none}
-.shot.is-live .shot-frame{cursor:ew-resize;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;overflow:hidden;overflow:clip;overflow-clip-margin:26px}
-.shot.is-live .shot-po{pointer-events:none}
+.shot.is-live .shot-frame{cursor:ew-resize;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;overflow:hidden}
+.shot.is-live .shot-po{pointer-events:none;aspect-ratio:1652/1033}
+/* same width as the phone pictures in the pages */
+@media (max-width:520px){.shot .shot-frame .shot-po{aspect-ratio:3/4}}
 .shot.is-live .shot-przed{display:block;position:absolute;inset:0;height:100%;object-fit:cover;object-position:top;clip-path:inset(0 calc(100% - var(--seam)) 0 0);pointer-events:none}
 .shot-range{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
-.shot-seam{position:absolute;inset:0;transform:translateX(var(--seam));pointer-events:none}
-.shot-seam::before{content:"";position:absolute;top:0;bottom:0;left:-1px;width:2px;background:var(--bg);box-shadow:0 0 0 1px var(--ink)}
-.shot-grip{position:absolute;top:50%;left:-22px;display:grid;place-items:center;width:44px;height:44px;margin:-22px 0 0;border:1px solid var(--ink);border-radius:50%;background:var(--bg);color:var(--ink)}
+.shot.is-live .shot-frame.is-single{touch-action:manipulation;cursor:auto}
+.shot-seam{position:absolute;z-index:1;inset-block:0;left:clamp(5px,var(--seam) - 22px,100% - 49px);width:44px;touch-action:pan-y pinch-zoom}
+@media screen{
+  .shot.is-live .shot-frame:not(.is-single)::after{content:"";position:absolute;inset-block:0;left:var(--seam);margin-left:-1px;width:2px;background:var(--bg);box-shadow:0 0 0 1px var(--ink);pointer-events:none}
+}
+@media (forced-colors:active){.shot-frame::after{border-left:2px solid CanvasText}}
+.shot-grip{box-sizing:border-box;position:absolute;top:50%;left:0;display:grid;place-items:center;width:44px;height:44px;margin:-22px 0 0;border:1px solid var(--ink);border-radius:50%;background:var(--bg);color:var(--ink)}
 .shot-grip svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .shot-range:focus-visible ~ .shot-seam .shot-grip{outline:2px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--bg)}
-.shot-side{position:absolute;bottom:10px;padding:3px 9px;border:1px solid var(--steel);background:var(--bg);color:var(--ink);font-size:14px;font-weight:500;line-height:1.4;pointer-events:none;transition:opacity .2s}
+.shot-side{position:absolute;bottom:10px;padding:3px 9px;border:1px solid var(--steel);background:var(--bg);color:var(--ink);font-size:.875rem;font-weight:500;line-height:1.4;pointer-events:none}
 .shot-side-old{left:10px}
 .shot-side-new{right:10px}
 .shot-frame.is-old .shot-side-new,.shot-frame.is-new .shot-side-old{opacity:0}
@@ -108,7 +115,6 @@
   /* the h1 below already names the page; a longer trail would run into the route curve */
   .crumbs li:nth-child(3){display:none}
   .shot{margin-top:40px}
-  .shot.is-live .shot-frame{overflow-clip-margin:16px}
   .doc .work{grid-template-columns:minmax(0,1fr);gap:22px}
   .doc .work::before{width:15.5px;left:calc(-1 * var(--gap) - 7px)}
   .doc .work+.work{margin-top:56px}
@@ -118,5 +124,4 @@
   .shot-side{font-size:13px}
 }
 @media (max-width:319px){.doc.page h1{font-size:30px}.doc .work h3{font-size:.88em}}
-@media (prefers-reduced-motion:reduce){.shot-side{transition:none}}
-@media print{.shot-range,.shot-seam,.shot-side{display:none}.shot.is-live :is(.shot-przed,figcaption){display:none!important}.crumbs a::after{display:none}}
+@media print{.shot-range,.shot-seam,.shot-side{display:none}.shot.is-live :is(.shot-frame:not(.is-single.is-old) .shot-przed,figcaption){display:none!important}.crumbs a::after{display:none}}

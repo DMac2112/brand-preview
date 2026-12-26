@@ -1,176 +1,191 @@
-/* Before/after slider for the case studies. Enhances a plain pair of <img> already in the HTML:
-   figure[data-porownanie] > .shot-frame > img.shot-po + img.shot-przed.
-   Without JavaScript only the "po" picture shows. Same behaviour as the slider on the home page:
-   a native range input carries keyboard and screen readers, the pointer works on the whole picture;
-   it opens on the old site, then moves once to the middle. Nothing is loaded from the network. */
+/* Without JS the project page shows the current site. */
 (function () {
   'use strict';
 
-  function el(tag, className, text) {
+  function element(tag, className, content) {
     var node = document.createElement(tag);
     node.className = className;
-    if (text != null) node.textContent = text;
+    if (content != null) node.textContent = content;
     return node;
   }
 
-  function ready(img) {
-    if (!img) return Promise.resolve();
-    img.loading = 'eager';
-    var loaded = img.complete ? Promise.resolve() : new Promise(function (resolve) {
-      img.addEventListener('load', resolve, { once: true });
-      img.addEventListener('error', resolve, { once: true });
-    });
-    return loaded.then(function () {
-      return img.decode ? img.decode().catch(function () {}) : undefined;
-    });
-  }
-
-  function enhance(figure) {
-    var frame = figure.querySelector('.shot-frame');
-    var after = figure.querySelector('.shot-po');
-    var before = figure.querySelector('.shot-przed');
-    if (!frame || !before) return;
-
-    var label = figure.getAttribute('data-porownanie');
-    var range = el('input', 'shot-range');
-    var seam = el('span', 'shot-seam');
-    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var touched = false, drag = null, frameId = 0, timerId = 0, dragRaf = 0, pending = 50;
-    var lastVal = -1, lastRound = -1, wasOld = null, wasNew = null;
-
+  // Keep this function identical in projects-variants.js and porownanie.js.
+  function slider(box, before, after, label, prefix) {
+    var range = element('input', prefix + 'range');
+    var seam = element('span', prefix + 'seam');
+    function side(name, text) {
+      return element('span', prefix + 'side ' + prefix + 'side-' + name, text);
+    }
+    var old = side('old', 'Przed'), fresh = side('new', 'Po');
     range.type = 'range';
-    range.min = '0';
-    range.max = '100';
-    range.step = '1';
+    range.autocomplete = 'off';
     range.setAttribute('aria-label', 'Porównaj poprzednią i nową stronę: ' + label);
     seam.setAttribute('aria-hidden', 'true');
-    seam.innerHTML = '<span class="shot-grip"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span>';
+    seam.innerHTML = '<span class="' + prefix + 'grip"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span>';
+    old.setAttribute('aria-hidden', 'true');
+    fresh.setAttribute('aria-hidden', 'true');
+    box.append(old, fresh, range, seam);
 
-    function syncRange(round) {
-      if (round === lastRound) return;
-      lastRound = round;
-      range.value = String(round);
-      range.setAttribute('aria-valuetext', 'Poprzednia strona: ' + round + '%, nowa strona: ' + (100 - round) + '%');
+    var life = new AbortController(), opts = { signal: life.signal };
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    var value = 100, left = 20, right = 80, drag, observer;
+    var visible = false, done = false, elapsed = 0, last = 0, raf = 0;
+    function set(n) {
+      value = Math.min(100, Math.max(0, n));
+      box.style.setProperty('--seam', value.toFixed(2) + '%');
+      box.classList.toggle('is-old', value > right);
+      box.classList.toggle('is-new', value < left);
+      var v = Math.round(value);
+      range.value = v;
+      range.setAttribute('aria-valuetext', 'Poprzednia strona: ' + v + '%, nowa strona: ' + (100 - v) + '%');
     }
-    function set(value, quiet) {
-      value = Math.max(0, Math.min(100, value));
-      var changed = Math.abs(value - lastVal) >= 0.01;
-      if (changed) {
-        lastVal = value;
-        frame.style.setProperty('--seam', (Math.round(value * 100) / 100) + '%');
-        var isOld = value > 80, isNew = value < 20;
-        if (isOld !== wasOld) { wasOld = isOld; frame.classList.toggle('is-old', isOld); }
-        if (isNew !== wasNew) { wasNew = isNew; frame.classList.toggle('is-new', isNew); }
-      }
-      if (!quiet && lastVal >= 0) syncRange(Math.round(lastVal));
+    function pause() {
+      cancelAnimationFrame(raf);
+      raf = last = 0;
     }
     function take() {
-      touched = true;
-      if (timerId) { window.clearTimeout(timerId); timerId = 0; }
-      if (frameId) { window.cancelAnimationFrame(frameId); frameId = 0; }
-      if (lastVal >= 0) syncRange(Math.round(lastVal));
+      done = true;
+      pause();
+      if (observer) observer.disconnect();
     }
-    function valueAt(box, clientX) {
-      return box.width > 0 ? (clientX - box.left) / box.width * 100 : (lastVal >= 0 ? lastVal : 50);
+    function tick(now) {
+      elapsed += last ? now - last : 0;
+      last = now;
+      var t = Math.min(1, Math.max(0, (elapsed - 500) / 1100));
+      if (t) set(100 - 50 * t * t * (3 - 2 * t));
+      if (t === 1) take();
+      else raf = requestAnimationFrame(tick);
     }
-    function flushDrag() {
-      dragRaf = 0;
-      set(pending, false);
+    function play() {
+      pause();
+      if (done || range.disabled || drag) return;
+      if (reduce.matches || !window.IntersectionObserver) { take(); set(50); }
+      else if (visible && !document.hidden) raf = requestAnimationFrame(tick);
     }
-    function queue(value) {
-      pending = value;
-      if (!dragRaf) dragRaf = window.requestAnimationFrame(flushDrag);
+    function measure() {
+      var w = box.clientWidth;
+      if (!w) return;
+      // Only label a side while its text fits between the edge and the handle.
+      var gap = old.offsetLeft + (old.offsetTop < box.clientHeight / 2 + 22 ? 24 : 1);
+      left = (old.offsetWidth + gap) * 100 / w;
+      right = 100 - (fresh.offsetWidth + gap) * 100 / w;
+      set(value);
+      if (done || !window.IntersectionObserver) return;
+      if (observer) observer.disconnect();
+      visible = false;
+      pause();
+      var limit = .7 * Math.min(1, innerHeight / box.offsetHeight);
+      observer = new IntersectionObserver(function (entries) {
+        visible = entries[entries.length - 1].intersectionRatio >= limit;
+        play();
+      }, { threshold: limit });
+      observer.observe(box);
     }
-    function release(event) {
-      if (!drag || event.pointerId !== drag.id) return;
+    function loaded() {
+      var a = after.complete && after.naturalWidth, b = before.complete && before.naturalWidth;
+      range.hidden = range.disabled = seam.hidden = !(a && b);
+      before.setAttribute('aria-hidden', String(!b));
+      after.setAttribute('aria-hidden', String(!a));
+      box.classList.toggle('is-single', range.disabled);
+      if (range.disabled) {
+        cancel();
+        set(b || (!a && !before.complete) ? 100 : 0);
+      } else if (!done) set(100);
+      play();
+    }
+
+    function cancel() {
+      if (!drag) return;
       var d = drag;
       drag = null;
-      try {
-        if (event.type !== 'lostpointercapture' && frame.hasPointerCapture && frame.hasPointerCapture(d.id)) {
-          frame.releasePointerCapture(d.id);
-        }
-      } catch (e) {}
-      if (dragRaf) { window.cancelAnimationFrame(dragRaf); dragRaf = 0; }
-      if (event.type === 'pointerup' && !d.canceled) { take(); set(valueAt(d, event.clientX), false); }
-      // The browser took the finger over for a scroll or a pinch zoom: put the seam back.
-      else if (event.type === 'pointercancel' && d.touch && d.moved && d.from >= 0) set(d.from, false);
-      else if (lastVal >= 0) syncRange(Math.round(lastVal));
+      d.listeners.abort();
+      cancelAnimationFrame(d.paint);
+      if (box.hasPointerCapture && box.hasPointerCapture(d.id)) box.releasePointerCapture(d.id);
+      if (d.moved) set(d.from);
+      else if (!done) play();
     }
-
-    range.addEventListener('input', function () { take(); set(Number(range.value), false); });
-    range.addEventListener('focus', function () { if (lastVal >= 0) syncRange(Math.round(lastVal)); });
-    frame.addEventListener('pointerdown', function (event) {
-      if (event.button || !event.isPrimary) return;
-      var box = frame.getBoundingClientRect();
-      drag = {
-        id: event.pointerId,
-        left: box.left,
-        width: box.width,
-        moved: false,
-        canceled: false,
-        from: lastVal,
-        touch: event.pointerType === 'touch',
-        x: event.clientX,
-        y: event.clientY
-      };
-      try { frame.setPointerCapture(event.pointerId); } catch (e) {}
-      // A finger may be starting a page scroll, so only a mouse or pen moves the seam (and stops its opening) straight away.
-      if (!drag.touch) { take(); event.preventDefault(); range.focus({ preventScroll: true }); queue(valueAt(drag, event.clientX)); }
-    });
-    frame.addEventListener('pointermove', function (event) {
-      if (!drag || event.pointerId !== drag.id || drag.canceled) return;
-      if (!drag.moved && drag.touch) {
-        var dx = Math.abs(event.clientX - drag.x), dy = Math.abs(event.clientY - drag.y);
-        // A tap may wobble; past that it is a scroll (the browser itself also takes over at about 10 to 15 px).
-        if (dy > 12 && dy > dx) {
-          drag.canceled = true;
-          try { if (frame.hasPointerCapture && frame.hasPointerCapture(drag.id)) frame.releasePointerCapture(drag.id); } catch (e) {}
-          return;
-        }
-        if (dx < 6 || dx < dy) return;
-        // Never opened yet: a drag that gets interrupted ends where the opening would have.
-        drag.from = touched ? lastVal : 50;
+    function move(e) {
+      if (!drag || drag.id !== e.pointerId) return;
+      var d = drag, up = e.type === 'pointerup';
+      if (!up && !d.touch && !(e.buttons & 1)) return cancel();
+      var dx = Math.abs(e.clientX - d.x), dy = Math.abs(e.clientY - d.y);
+      if (!d.touch && d.handle && !d.moved && dx < 2) {
+        if (up) cancel();
+        return;
+      }
+      if (d.touch && !d.moved) {
+        if (Math.max(dx, dy) < 7) {
+          if (!up) return;
+          if (d.handle) return cancel();
+        } else if (d.swipe || dy >= dx) return cancel();
+      }
+      if (!d.moved) {
+        d.from = done ? value : 50;
+        d.moved = true;
         take();
       }
-      drag.moved = true;
-      queue(valueAt(drag, event.clientX));
+      d.xNow = e.clientX;
+      function paint() {
+        d.paint = 0;
+        var rect = box.getBoundingClientRect();
+        if (rect.width) set(100 * (d.xNow - rect.left) / rect.width);
+      }
+      if (up) {
+        cancelAnimationFrame(d.paint);
+        paint();
+        d.moved = false;
+        cancel();
+      } else if (!d.paint) d.paint = requestAnimationFrame(paint);
+    }
+    box.addEventListener('pointerdown', function (e) {
+      if (range.disabled || e.button || !e.isPrimary || e.ctrlKey || drag) return;
+      var touch = e.pointerType === 'touch', handle = seam.contains(e.target);
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, touch: touch, handle: handle,
+        swipe: !handle && box.closest('.pv-row.can-scroll'), listeners: new AbortController() };
+      pause();
+      var active = { signal: drag.listeners.signal, capture: true };
+      // Window listeners also cover engines where explicit capture fails.
+      window.addEventListener('pointermove', move, active);
+      window.addEventListener('pointerup', move, active);
+      window.addEventListener('pointercancel', cancel, active);
+      window.addEventListener('pointerdown', cancel, active);
+      window.addEventListener('blur', cancel, { signal: active.signal });
+      box.addEventListener('lostpointercapture', cancel, active);
+      if (!touch || !drag.swipe) {
+        try { box.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      if (!touch) {
+        e.preventDefault();
+        range.focus({ preventScroll: true });
+        move(e);
+      }
+    }, opts);
+    range.addEventListener('input', function () { var v = +range.value; cancel(); take(); set(v); }, opts);
+    range.addEventListener('focus', take, opts);
+
+    function hide() { cancel(); pause(); }
+    window.addEventListener('pagehide', hide, opts);
+    window.addEventListener('pageshow', function () { set(value); play(); }, opts);
+    document.addEventListener('visibilitychange', function () { document.hidden ? hide() : play(); }, opts);
+    window.addEventListener('resize', function () { cancel(); measure(); }, opts);
+    if (reduce.addEventListener) reduce.addEventListener('change', play, opts);
+    var size = window.ResizeObserver && new ResizeObserver(measure);
+    if (size) [box, old, fresh].forEach(function (el) { size.observe(el); });
+    [before, after].forEach(function (img) {
+      img.addEventListener('load', loaded, opts);
+      img.addEventListener('error', loaded, opts);
     });
-    frame.addEventListener('pointerup', release);
-    frame.addEventListener('pointercancel', release);
-    frame.addEventListener('lostpointercapture', release);
-
-    frame.appendChild(el('span', 'shot-side shot-side-old', 'Przed'));
-    frame.appendChild(el('span', 'shot-side shot-side-new', 'Po'));
-    frame.appendChild(range);
-    frame.appendChild(seam);
-    figure.classList.add('is-live');
-
-    if (still || !window.IntersectionObserver) { set(50, false); return; }
-    set(100, false);
-    var observer = new IntersectionObserver(function (entries) {
-      if (!entries[entries.length - 1].isIntersecting) return;
-      observer.disconnect();
-      Promise.all([ready(after), ready(before)]).then(function () {
-        if (touched || !frame.isConnected) return;
-        timerId = window.setTimeout(function () {
-          timerId = 0;
-          if (touched || !frame.isConnected) return;
-          var begin = 0;
-          function glide(now) {
-            frameId = 0;
-            if (touched || !frame.isConnected) return;
-            if (!begin) begin = now;
-            var t = Math.max(0, Math.min(1, (now - begin) / 1100));
-            set(100 - 50 * t * t * (3 - 2 * t), t < 1);
-            if (t < 1) frameId = window.requestAnimationFrame(glide);
-          }
-          frameId = window.requestAnimationFrame(glide);
-        }, 500);
-      });
-      // 70% of the picture, or of the window when the window is shorter than the picture.
-    }, { threshold: 0.7 * Math.min(1, window.innerHeight / Math.max(1, frame.offsetHeight)) });
-    observer.observe(frame);
+    loaded();
+    if (!size) requestAnimationFrame(measure);
+    return function () { hide(); take(); life.abort(); if (size) size.disconnect(); };
   }
 
-  [].forEach.call(document.querySelectorAll('[data-porownanie]'), enhance);
+  document.querySelectorAll('[data-porownanie]').forEach(function (figure) {
+    var box = figure.querySelector('.shot-frame');
+    var after = figure.querySelector('.shot-po');
+    var before = figure.querySelector('.shot-przed');
+    if (!box || !before || !after) return;
+    figure.classList.add('is-live');
+    slider(box, before, after, figure.dataset.porownanie, 'shot-');
+  });
 })();

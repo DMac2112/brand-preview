@@ -65,7 +65,7 @@
   line-height: 1.04;
 }
 .pv .pv-metal-copy { margin-top: auto; max-width: 42ch; }
-.pv .pv-caption { padding-top: 17px; }
+.pv .pv-caption { padding-top: 17px; overflow-wrap: anywhere; }
 .pv .pv-status {
   margin: 7px 0 0;
   color: var(--steel-text, var(--steel));
@@ -114,14 +114,30 @@
   -webkit-user-select: none;
 }
 .pv .pv-compare .pv-image { position: absolute; inset: 0; pointer-events: none; }
+.pv .pv-picture { display: contents; }
 .pv .pv-before { clip-path: inset(0 calc(100% - var(--seam)) 0 0); }
 .pv .pv-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
-.pv .pv-seam { position: absolute; inset: 0; transform: translateX(var(--seam)); pointer-events: none; }
-.pv .pv-seam::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: var(--bg); box-shadow: 0 0 0 1px var(--ink); }
+/* Leave native scrolling on the strip except for the 44px seam. */
+.pv-row.can-scroll .pv-compare, .pv .pv-compare.is-single { touch-action: manipulation; }
+.pv .pv-compare.is-single { cursor: auto; }
+.pv .pv-seam {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  left: clamp(5px, var(--seam) - 22px, 100% - 49px);
+  width: 44px;
+  touch-action: pan-y pinch-zoom;
+}
+@media screen {
+  .pv .pv-compare:not(.is-single)::after { content: ""; position: absolute; inset-block: 0; left: var(--seam); margin-left: -1px; width: 2px; background: var(--bg); box-shadow: 0 0 0 1px var(--ink); pointer-events: none; }
+}
+@media (forced-colors: active) {
+  .pv .pv-compare::after { border-left: 2px solid CanvasText; }
+}
 .pv .pv-grip {
   position: absolute;
   top: 50%;
-  left: -22px;
+  left: 0;
   display: grid;
   place-items: center;
   width: 44px;
@@ -134,11 +150,11 @@
 }
 .pv .pv-grip svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .pv .pv-range:focus-visible ~ .pv-seam .pv-grip { outline: 2px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--bg); }
-.pv .pv-side { position: absolute; bottom: 10px; padding: 3px 9px; background: var(--bg); color: var(--ink); font-size: 14px; font-weight: 500; line-height: 1.4; pointer-events: none; transition: opacity .2s; }
+.pv .pv-side { position: absolute; bottom: 10px; padding: 3px 9px; background: var(--bg); color: var(--ink); font-size: .875rem; font-weight: 500; line-height: 1.4; pointer-events: none; }
 .pv .pv-side-old { left: 10px; }
 .pv .pv-side-new { right: 10px; }
 .pv .is-old .pv-side-new, .pv .is-new .pv-side-old { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .pv .pv-side { transition: none; } }
+
 
 /* Siatka: screenshot scale stays consistent; steel projects are complete tiles. */
 .pv.pv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 24px; }
@@ -215,7 +231,7 @@
   border-top: 1px solid var(--steel);
   scroll-snap-align: start;
 }
-.pv.pv-strip .pv-media { aspect-ratio: 4 / 3; }
+.pv.pv-strip .pv-media { aspect-ratio: 1652 / 1033; }
 .pv.pv-strip .pv-metal { justify-content: flex-start; }
 .pv.pv-strip .pv-progress { height: 2px; margin: 8px 6px 0; background: var(--mist); }
 .pv.pv-strip .pv-progress-fill {
@@ -253,9 +269,15 @@
   .pv.pv-bento .pv-card-text .pv-media { min-height: 330px; padding: 24px; }
   .pv.pv-bento .pv-card-text .pv-description { font-size: 17px; }
   .pv.pv-strip { width: calc(100% - 129px); }
-  .pv.pv-strip .pv-row { gap: 18px; padding-right: 16px; }
-  .pv.pv-strip .pv-card { flex-basis: 88%; }
-  .pv.pv-strip .pv-progress { margin-right: 16px; }
+  .pv.pv-strip .pv-row { gap: 12px; }
+  .pv.pv-strip .pv-card { flex-basis: 84%; }
+}
+/* Same width and shape as the phone pictures set in projects-variants.js. */
+@media (max-width: 520px) {
+  .pv.pv-grid .pv-media-compare, .pv.pv-strip .pv-media-compare { aspect-ratio: 3 / 4; }
+}
+@media (max-width: 400px) {
+  .pv .pv-side { bottom: 3px; padding: 2px 6px; line-height: 1.2; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -264,4 +286,10 @@
     transition: none;
     scroll-behavior: auto;
   }
+}
+
+@media print {
+  .pv.pv-strip .pv-row { display: block; overflow: visible; }
+  .pv.pv-strip .pv-progress { display: none; }
+  .pv .pv-compare.is-single.is-old .pv-before { display: block !important; }
 }

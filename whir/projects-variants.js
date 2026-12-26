@@ -42,182 +42,207 @@
     appendLink(parent, project);
   }
 
-  function ready(img) {
-    if (!img) return Promise.resolve();
-    img.loading = 'eager';
-    var loaded = img.complete ? Promise.resolve() : new Promise(function (resolve) {
-      img.addEventListener('load', resolve, { once: true });
-      img.addEventListener('error', resolve, { once: true });
-    });
-    return loaded.then(function () {
-      return img.decode ? img.decode().catch(function () {}) : undefined;
-    });
-  }
-
-  /* Before/after: old site on the left of the seam, new one on the right.
-     A native range input carries keyboard and screen readers; the pointer works on the whole picture.
-     It opens on the old site, then moves once to the middle when the card comes into view. */
-  function compare(media, after, project, base, onCleanup) {
-    var wrap = element('div', 'pv-compare');
-    var before = element('img', 'pv-image pv-before');
-    var range = element('input', 'pv-range');
-    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var touched = false, drag = null, frame = 0, timer = 0, dragRaf = 0, pending = 50;
-    var lastVal = -1, lastRound = -1, wasOld = null, wasNew = null, observer = null;
-
-    before.width = after.width;
-    before.height = after.height;
-    before.sizes = after.sizes;
-    before.srcset = project.before.srcset;
-    before.src = base + project.before.image;
-    before.alt = 'Poprzednia strona: ' + project.label;
-    before.loading = 'lazy';
-    before.decoding = 'async';
-    range.type = 'range';
-    range.min = '0';
-    range.max = '100';
-    range.step = '1';
-    range.setAttribute('aria-label', 'Porównaj poprzednią i nową stronę: ' + project.label);
-
-    function syncRange(round) {
-      if (round === lastRound) return;
-      lastRound = round;
-      range.value = String(round);
-      range.setAttribute('aria-valuetext', 'Poprzednia strona: ' + round + '%, nowa strona: ' + (100 - round) + '%');
+  // Keep this function identical in projects-variants.js and porownanie.js.
+  function slider(box, before, after, label, prefix) {
+    var range = element('input', prefix + 'range');
+    var seam = element('span', prefix + 'seam');
+    function side(name, text) {
+      return element('span', prefix + 'side ' + prefix + 'side-' + name, text);
     }
-    function set(value, quiet) {
-      value = Math.max(0, Math.min(100, value));
-      var changed = Math.abs(value - lastVal) >= 0.01;
-      if (changed) {
-        lastVal = value;
-        wrap.style.setProperty('--seam', (Math.round(value * 100) / 100) + '%');
-        var isOld = value > 80, isNew = value < 20;
-        if (isOld !== wasOld) { wasOld = isOld; wrap.classList.toggle('is-old', isOld); }
-        if (isNew !== wasNew) { wasNew = isNew; wrap.classList.toggle('is-new', isNew); }
-      }
-      if (!quiet && lastVal >= 0) syncRange(Math.round(lastVal));
+    var old = side('old', 'Przed'), fresh = side('new', 'Po');
+    range.type = 'range';
+    range.autocomplete = 'off';
+    range.setAttribute('aria-label', 'Porównaj poprzednią i nową stronę: ' + label);
+    seam.setAttribute('aria-hidden', 'true');
+    seam.innerHTML = '<span class="' + prefix + 'grip"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span>';
+    old.setAttribute('aria-hidden', 'true');
+    fresh.setAttribute('aria-hidden', 'true');
+    box.append(old, fresh, range, seam);
+
+    var life = new AbortController(), opts = { signal: life.signal };
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    var value = 100, left = 20, right = 80, drag, observer;
+    var visible = false, done = false, elapsed = 0, last = 0, raf = 0;
+    function set(n) {
+      value = Math.min(100, Math.max(0, n));
+      box.style.setProperty('--seam', value.toFixed(2) + '%');
+      box.classList.toggle('is-old', value > right);
+      box.classList.toggle('is-new', value < left);
+      var v = Math.round(value);
+      range.value = v;
+      range.setAttribute('aria-valuetext', 'Poprzednia strona: ' + v + '%, nowa strona: ' + (100 - v) + '%');
+    }
+    function pause() {
+      cancelAnimationFrame(raf);
+      raf = last = 0;
     }
     function take() {
-      touched = true;
-      if (timer) { window.clearTimeout(timer); timer = 0; }
-      if (frame) { window.cancelAnimationFrame(frame); frame = 0; }
-      if (lastVal >= 0) syncRange(Math.round(lastVal));
+      done = true;
+      pause();
+      if (observer) observer.disconnect();
     }
-    function valueAt(box, clientX) {
-      return box.width > 0 ? (clientX - box.left) / box.width * 100 : (lastVal >= 0 ? lastVal : 50);
+    function tick(now) {
+      elapsed += last ? now - last : 0;
+      last = now;
+      var t = Math.min(1, Math.max(0, (elapsed - 500) / 1100));
+      if (t) set(100 - 50 * t * t * (3 - 2 * t));
+      if (t === 1) take();
+      else raf = requestAnimationFrame(tick);
     }
-    function flushDrag() {
-      dragRaf = 0;
-      set(pending, false);
+    function play() {
+      pause();
+      if (done || range.disabled || drag) return;
+      if (reduce.matches || !window.IntersectionObserver) { take(); set(50); }
+      else if (visible && !document.hidden) raf = requestAnimationFrame(tick);
     }
-    function queue(value) {
-      pending = value;
-      if (!dragRaf) dragRaf = window.requestAnimationFrame(flushDrag);
+    function measure() {
+      var w = box.clientWidth;
+      if (!w) return;
+      // Only label a side while its text fits between the edge and the handle.
+      var gap = old.offsetLeft + (old.offsetTop < box.clientHeight / 2 + 22 ? 24 : 1);
+      left = (old.offsetWidth + gap) * 100 / w;
+      right = 100 - (fresh.offsetWidth + gap) * 100 / w;
+      set(value);
+      if (done || !window.IntersectionObserver) return;
+      if (observer) observer.disconnect();
+      visible = false;
+      pause();
+      var limit = .7 * Math.min(1, innerHeight / box.offsetHeight);
+      observer = new IntersectionObserver(function (entries) {
+        visible = entries[entries.length - 1].intersectionRatio >= limit;
+        play();
+      }, { threshold: limit });
+      observer.observe(box);
     }
-    function release(event) {
-      if (!drag || event.pointerId !== drag.id) return;
+    function loaded() {
+      var a = after.complete && after.naturalWidth, b = before.complete && before.naturalWidth;
+      range.hidden = range.disabled = seam.hidden = !(a && b);
+      before.setAttribute('aria-hidden', String(!b));
+      after.setAttribute('aria-hidden', String(!a));
+      box.classList.toggle('is-single', range.disabled);
+      if (range.disabled) {
+        cancel();
+        set(b || (!a && !before.complete) ? 100 : 0);
+      } else if (!done) set(100);
+      play();
+    }
+
+    function cancel() {
+      if (!drag) return;
       var d = drag;
       drag = null;
-      try {
-        if (event.type !== 'lostpointercapture' && wrap.hasPointerCapture && wrap.hasPointerCapture(d.id)) {
-          wrap.releasePointerCapture(d.id);
-        }
-      } catch (e) {}
-      if (dragRaf) { window.cancelAnimationFrame(dragRaf); dragRaf = 0; }
-      if (event.type === 'pointerup' && !d.canceled) { take(); set(valueAt(d, event.clientX), false); }
-      // The browser took the finger over for a scroll or a pinch zoom: put the seam back.
-      else if (event.type === 'pointercancel' && d.touch && d.moved && d.from >= 0) set(d.from, false);
-      else if (lastVal >= 0) syncRange(Math.round(lastVal));
+      d.listeners.abort();
+      cancelAnimationFrame(d.paint);
+      if (box.hasPointerCapture && box.hasPointerCapture(d.id)) box.releasePointerCapture(d.id);
+      if (d.moved) set(d.from);
+      else if (!done) play();
     }
-
-    range.addEventListener('input', function () { take(); set(Number(range.value), false); });
-    range.addEventListener('focus', function () { if (lastVal >= 0) syncRange(Math.round(lastVal)); });
-    wrap.addEventListener('pointerdown', function (event) {
-      if (event.button || !event.isPrimary) return;
-      var box = wrap.getBoundingClientRect();
-      drag = {
-        id: event.pointerId,
-        left: box.left,
-        width: box.width,
-        moved: false,
-        canceled: false,
-        from: lastVal,
-        touch: event.pointerType === 'touch',
-        x: event.clientX,
-        y: event.clientY
-      };
-      try { wrap.setPointerCapture(event.pointerId); } catch (e) {}
-      // A finger may be starting a page scroll, so only a mouse or pen moves the seam (and stops its opening) straight away.
-      if (!drag.touch) { take(); event.preventDefault(); range.focus({ preventScroll: true }); queue(valueAt(drag, event.clientX)); }
-    });
-    wrap.addEventListener('pointermove', function (event) {
-      if (!drag || event.pointerId !== drag.id || drag.canceled) return;
-      if (!drag.moved && drag.touch) {
-        var dx = Math.abs(event.clientX - drag.x), dy = Math.abs(event.clientY - drag.y);
-        // A tap may wobble; past that it is a scroll (the browser itself also takes over at about 10 to 15 px).
-        if (dy > 12 && dy > dx) {
-          drag.canceled = true;
-          try { if (wrap.hasPointerCapture && wrap.hasPointerCapture(drag.id)) wrap.releasePointerCapture(drag.id); } catch (e) {}
-          return;
-        }
-        if (dx < 6 || dx < dy) return;
-        // Never opened yet: a drag that gets interrupted ends where the opening would have.
-        drag.from = touched ? lastVal : 50;
+    function move(e) {
+      if (!drag || drag.id !== e.pointerId) return;
+      var d = drag, up = e.type === 'pointerup';
+      if (!up && !d.touch && !(e.buttons & 1)) return cancel();
+      var dx = Math.abs(e.clientX - d.x), dy = Math.abs(e.clientY - d.y);
+      if (!d.touch && d.handle && !d.moved && dx < 2) {
+        if (up) cancel();
+        return;
+      }
+      if (d.touch && !d.moved) {
+        if (Math.max(dx, dy) < 7) {
+          if (!up) return;
+          if (d.handle) return cancel();
+        } else if (d.swipe || dy >= dx) return cancel();
+      }
+      if (!d.moved) {
+        d.from = done ? value : 50;
+        d.moved = true;
         take();
       }
-      drag.moved = true;
-      queue(valueAt(drag, event.clientX));
-    });
-    wrap.addEventListener('pointerup', release);
-    wrap.addEventListener('pointercancel', release);
-    wrap.addEventListener('lostpointercapture', release);
-
-    media.classList.add('pv-media-compare');
-    wrap.appendChild(after);
-    wrap.appendChild(before);
-    wrap.appendChild(element('span', 'pv-side pv-side-old', 'Przed'));
-    wrap.appendChild(element('span', 'pv-side pv-side-new', 'Po'));
-    wrap.appendChild(range);
-    var seam = element('span', 'pv-seam');
-    seam.setAttribute('aria-hidden', 'true');
-    seam.innerHTML = '<span class="pv-grip"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span>';
-    wrap.appendChild(seam);
-    media.appendChild(wrap);
-
-    if (onCleanup) {
-      onCleanup.push(function () {
-        touched = true;
-        if (observer) { observer.disconnect(); observer = null; }
-        if (timer) { window.clearTimeout(timer); timer = 0; }
-        if (frame) { window.cancelAnimationFrame(frame); frame = 0; }
-        if (dragRaf) { window.cancelAnimationFrame(dragRaf); dragRaf = 0; }
-      });
+      d.xNow = e.clientX;
+      function paint() {
+        d.paint = 0;
+        var rect = box.getBoundingClientRect();
+        if (rect.width) set(100 * (d.xNow - rect.left) / rect.width);
+      }
+      if (up) {
+        cancelAnimationFrame(d.paint);
+        paint();
+        d.moved = false;
+        cancel();
+      } else if (!d.paint) d.paint = requestAnimationFrame(paint);
     }
+    box.addEventListener('pointerdown', function (e) {
+      if (range.disabled || e.button || !e.isPrimary || e.ctrlKey || drag) return;
+      var touch = e.pointerType === 'touch', handle = seam.contains(e.target);
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, touch: touch, handle: handle,
+        swipe: !handle && box.closest('.pv-row.can-scroll'), listeners: new AbortController() };
+      pause();
+      var active = { signal: drag.listeners.signal, capture: true };
+      // Window listeners also cover engines where explicit capture fails.
+      window.addEventListener('pointermove', move, active);
+      window.addEventListener('pointerup', move, active);
+      window.addEventListener('pointercancel', cancel, active);
+      window.addEventListener('pointerdown', cancel, active);
+      window.addEventListener('blur', cancel, { signal: active.signal });
+      box.addEventListener('lostpointercapture', cancel, active);
+      if (!touch || !drag.swipe) {
+        try { box.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      if (!touch) {
+        e.preventDefault();
+        range.focus({ preventScroll: true });
+        move(e);
+      }
+    }, opts);
+    range.addEventListener('input', function () { var v = +range.value; cancel(); take(); set(v); }, opts);
+    range.addEventListener('focus', take, opts);
 
-    if (still || !window.IntersectionObserver) { set(50, false); return; }
-    set(100, false);
-    observer = new IntersectionObserver(function (entries) {
-      if (!entries[entries.length - 1].isIntersecting) return;
-      observer.disconnect(); observer = null;
-      Promise.all([ready(after), ready(before)]).then(function () {
-        if (touched || !wrap.isConnected) return;
-        timer = window.setTimeout(function () {
-          timer = 0;
-          if (touched || !wrap.isConnected) return;
-          var begin = 0;
-          function glide(now) {
-            frame = 0;
-            if (touched || !wrap.isConnected) return;
-            if (!begin) begin = now;
-            var t = Math.max(0, Math.min(1, (now - begin) / 1100));
-            set(100 - 50 * t * t * (3 - 2 * t), t < 1);
-            if (t < 1) frame = window.requestAnimationFrame(glide);
-          }
-          frame = window.requestAnimationFrame(glide);
-        }, 500);
-      });
-    }, { threshold: 0.7 });
-    observer.observe(wrap);
+    function hide() { cancel(); pause(); }
+    window.addEventListener('pagehide', hide, opts);
+    window.addEventListener('pageshow', function () { set(value); play(); }, opts);
+    document.addEventListener('visibilitychange', function () { document.hidden ? hide() : play(); }, opts);
+    window.addEventListener('resize', function () { cancel(); measure(); }, opts);
+    if (reduce.addEventListener) reduce.addEventListener('change', play, opts);
+    var size = window.ResizeObserver && new ResizeObserver(measure);
+    if (size) [box, old, fresh].forEach(function (el) { size.observe(el); });
+    [before, after].forEach(function (img) {
+      img.addEventListener('load', loaded, opts);
+      img.addEventListener('error', loaded, opts);
+    });
+    loaded();
+    if (!size) requestAnimationFrame(measure);
+    return function () { hide(); take(); life.abort(); if (size) size.disconnect(); };
+  }
+
+  /* A phone gets the phone version of each site: a whole desktop page is unreadable at that size. */
+  function framed(img, phone) {
+    if (!phone) return img;
+    var picture = element('picture', 'pv-picture');
+    var source = document.createElement('source');
+    source.media = '(max-width: 520px)';
+    source.sizes = 'calc(100vw - 140px)';
+    source.srcset = phone;
+    picture.append(source, img);
+    return picture;
+  }
+
+  function compare(media, after, project, base, onCleanup) {
+    var box = element('div', 'pv-compare');
+    var before = element('img', 'pv-image pv-before');
+    before.width = after.width;
+    before.height = after.height;
+    before.loading = 'lazy';
+    before.decoding = 'async';
+    var old = framed(before, project.before.phone);
+    if (project.before.srcset) {
+      before.sizes = after.sizes;
+      before.srcset = project.before.srcset;
+    }
+    before.src = base + project.before.image;
+    before.alt = 'Poprzednia strona: ' + project.label;
+    media.classList.add('pv-media-compare');
+    box.append(after.closest('picture') || after, old);
+    media.appendChild(box);
+    onCleanup.push(slider(box, before, after, project.label, 'pv-'));
   }
 
   function card(project, id, base, index, onCleanup) {
@@ -233,14 +258,15 @@
         img.height = project.height;
       }
       if (project.srcset) {
-        img.srcset = project.srcset;
         img.sizes = '(max-width: 760px) calc(100vw - 140px), (max-width: 1100px) 38vw, (max-width: 1560px) 25vw, 384px';
       }
-      img.src = base + project.image;
-      img.alt = (project.before ? 'Nowa strona: ' : 'Zrzut ekranu strony: ') + project.label;
       img.loading = 'lazy';
       img.decoding = 'async';
-      media.appendChild(img);
+      var shown = framed(img, project.phone);
+      if (project.srcset) img.srcset = project.srcset;
+      img.src = base + project.image;
+      img.alt = (project.before ? 'Nowa strona: ' : 'Zrzut ekranu strony: ') + project.label;
+      media.appendChild(shown);
       if (project.before) compare(media, img, project, base, onCleanup);
     } else if (id === 'strip') {
       var label = element('span', 'pv-metal-title', project.label);
@@ -281,6 +307,8 @@
     }
     function measureRow() {
       distance = row.scrollWidth - row.clientWidth;
+      row.classList.toggle('can-scroll', distance > 1);
+      row.toggleAttribute('data-lenis-prevent-horizontal', distance > 1);
       syncProgress();
     }
 
