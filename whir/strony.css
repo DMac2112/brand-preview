@@ -24,11 +24,15 @@
 .page .visit a{display:inline-block;padding:10px 0;font-size:18px;font-weight:500}
 .page .doc-body p,.page .doc-body ul{max-width:68ch}
 @media (min-width:1101px){
-  /* one two-column grid for the whole page: headings left, text right, under the lead */
-  .doc.page{--cols:minmax(0,1.1fr) minmax(0,1fr);--col-gap:72px}
+  /* headings left, text right beside them: the heading column is only as wide as a heading, so the two stay together on wide screens */
+  .doc.page{--cols:minmax(0,1.1fr) minmax(0,1fr);--side:minmax(0,384px) minmax(0,1fr);--col-gap:72px}
   .doc.page h1{font-size:clamp(33px,5.2vw,76px)}
   .page .doc-head{grid-template-columns:var(--cols);gap:28px var(--col-gap);align-items:end}
-  .page .doc-body section{display:grid;grid-template-columns:var(--cols);column-gap:var(--col-gap);align-items:start;margin-top:64px}
+  /* without a picture below it the lead sits on the text column too */
+  .page .doc-head:not(:has(+ .shot)){grid-template-columns:var(--side)}
+  .page .doc-head:not(:has(+ .shot)) h1{grid-column:1/-1;max-width:none}
+  .page .doc-head:not(:has(+ .shot)) .head-copy{grid-column:2}
+  .page .doc-body section{display:grid;grid-template-columns:var(--side);column-gap:var(--col-gap);align-items:start;margin-top:64px}
   .page .doc-body section>*{grid-column:2}
   .page .doc-body section>h2{grid-column:1;margin:0;text-wrap:balance}
   .page .doc-body section>.work-list{grid-column:1/-1}
@@ -62,14 +66,11 @@
 .shot figcaption{margin-top:14px;font-size:15px;line-height:1.4;color:var(--steel-text)}
 
 /* sections */
-/* project list on /strony-internetowe: three large text links, each with its picture beside it, each a stop on the route */
+/* project list on /strony-internetowe: three large text links of one size, each with its picture beside it, each a stop on the route */
 .doc .work-list{margin-top:32px;max-width:none;padding:0;list-style:none}
-.doc .work{position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--pic);gap:20px 48px;align-items:start;padding:0;font-size:var(--fs)}
+.doc .work{--fs:clamp(27px,3.7vw,46px);position:relative;display:grid;grid-template-columns:minmax(0,1fr) 46%;gap:20px 48px;align-items:start;padding:0;font-size:var(--fs)}
 .doc .work+.work{margin-top:64px}
 .doc .work::before{content:"";position:absolute;left:calc(-1 * var(--gap) - 8px);top:.525em;width:17.5px;height:3px;background:var(--ink)}
-.work-1{--fs:clamp(34px,5vw,68px);--pic:46%}
-.work-2{--fs:clamp(30px,3.7vw,50px);--pic:34%}
-.work-3{--fs:clamp(27px,3vw,38px);--pic:26%}
 .doc .work h3{margin:0;font-size:1em;line-height:1.05;font-stretch:85%;font-variation-settings:"wdth" 85;letter-spacing:-.015em}
 .doc .work h3 a{text-decoration-thickness:1.5px;text-underline-offset:.12em}
 .doc .work h3 a::after{content:"";position:absolute;inset:0}
@@ -80,24 +81,19 @@
 @media (hover:hover){.work:hover img{border-color:var(--ink)}.work:hover h3 a{text-decoration-color:var(--ink)}}
 
 @media (min-width:1101px){
-  /* pictures start on the text column and get smaller from the right */
-  .doc .work{grid-template-columns:var(--cols);column-gap:var(--col-gap)}
-  .work-1{--w:100%}
-  .work-2{--w:80%}
-  .work-3{--w:62%}
-  .doc .work img{width:var(--w)}
+  /* pictures start on the text column */
+  .doc .work{grid-template-columns:var(--side);column-gap:var(--col-gap)}
+  .doc .work img{max-width:760px}
 }
 @media (min-width:1800px){
-  .doc.page{--col-gap:110px;max-width:1920px;font-size:21px}
+  .doc.page{--side:minmax(0,480px) minmax(0,1fr);--col-gap:110px;max-width:1920px;font-size:21px}
   .doc.page h1{font-size:104px}
   .doc.page h2{font-size:46px}
   .page .lead{font-size:28px}
   .page .visit a{font-size:21px}
   .page .doc-body section{margin-top:84px}
   .doc .work p{font-size:21px}
-  .work-1{--fs:84px}
-  .work-2{--fs:62px}
-  .work-3{--fs:46px}
+  .doc .work{--fs:56px}
 }
 
 /* closing block, shared by all four pages */
@@ -120,9 +116,6 @@
   .doc .work{grid-template-columns:minmax(0,1fr);gap:22px}
   .doc .work::before{width:15.5px;left:calc(-1 * var(--gap) - 7px)}
   .doc .work+.work{margin-top:56px}
-  .work-1,.work-2,.work-3{--pic:100%}
-  .work-2 img{width:82%}
-  .work-3 img{width:64%}
   .shot-side{font-size:13px}
 }
 @media (max-width:319px){.doc.page h1{font-size:30px}.doc .work h3{font-size:.88em}}
