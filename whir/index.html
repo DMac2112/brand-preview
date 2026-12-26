@@ -31,7 +31,7 @@
   <link rel="preload" href="fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/instrument-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="projects-variants.css?v=8" media="print" onload="this.media='all';window.__v6measure&&window.__v6measure()">
-  <noscript><link rel="stylesheet" href="projects-variants.css?v=8"></noscript>
+  <noscript><link rel="stylesheet" href="projects-variants.css?v=8"><style>.theme,.mobile-index,.section-nav{display:none!important}</style></noscript>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -205,7 +205,7 @@
   <script defer src="travellers/manifest.js?v=3"></script>
   <script defer src="travellers/registry.js"></script>
   <script defer src="drop-variants.js"></script>
-  <script defer src="projects-variants.js?v=9"></script>
+  <script defer src="projects-variants.js?v=10"></script>
   <script defer src="projects-data.js?v=10"></script>
   <script defer src="vendor/lenis.min.js"></script>
   <script>
@@ -244,7 +244,10 @@
     function updateTheme(){var dark=root.dataset.theme==='dark',tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',dark?'#111315':'#F7F8F9');themeButton.setAttribute('aria-pressed',dark?'true':'false');themeButton.setAttribute('aria-label',dark?'Włącz tryb jasny':'Włącz tryb ciemny');drawNeeded=true;}
     updateTheme();themeButton.addEventListener('click',function(){root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('dm-theme',root.dataset.theme);}catch(e){}updateTheme();wake();});
     var projectMount=document.getElementById('projectMount'),projectId='grid';
-    function renderProjects(id,save){if(!window.ProjectVariants)return;var ok=window.ProjectVariants.list.some(function(v){return v.id===id;});if(!ok)id='grid';projectId=id;window.ProjectVariants.render(id,projectMount,window.PROTO_PROJECTS||[],'');if(window.__v6measure)window.__v6measure();return id;}
+    function renderProjects(id,save){
+      // One of the two project scripts did not arrive: show the plain list that is there for browsers without scripts.
+      if(!window.ProjectVariants||!window.PROTO_PROJECTS){var plain=projectMount.querySelector('noscript');if(plain){projectMount.innerHTML=plain.textContent;if(window.__v6measure)window.__v6measure();}return;}
+      var ok=window.ProjectVariants.list.some(function(v){return v.id===id;});if(!ok)id='grid';projectId=id;window.ProjectVariants.render(id,projectMount,window.PROTO_PROJECTS,'');if(window.__v6measure)window.__v6measure();return id;}
     window.setProjectVariant=function(id){return renderProjects(id,true);};
     function setActive(i){if(i===active)return;active=i;desktopNav.concat(mobileNav).forEach(function(b){if(Number(b.dataset.go)===i)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});}
     function closeIndex(){index.classList.remove('open');indexToggle.setAttribute('aria-expanded','false');}
@@ -255,7 +258,9 @@
       var covered=cut.className==='cut show';if(covered&&i===active){closeIndex();return;}
       var far=covered||Math.abs(i-active)>1;setActive(i);closeIndex();clearTimeout(cutTimer);if(cut.className==='cut leave')cut.className='cut';
       if(far&&!reduce){cut.className='cut show';lockUntil=performance.now()+500;cutTimer=setTimeout(function(){scrollToSection(i,true);dropLen=lengthAtY(startY+(endY-startY)*Math.min(1,scrollY/maxScroll));placeDrop(true);drawNeeded=true;wake();cut.className='cut leave';cutTimer=setTimeout(function(){cut.className='cut';},260);},150);}else{cut.className='cut';lockUntil=performance.now()+(reduce?0:900);scrollToSection(i,reduce||far);if(reduce){dropLen=lengthAtY(startY+(endY-startY)*Math.min(1,scrollY/maxScroll));placeDrop(true);drawNeeded=true;wake();}}}
-    desktopNav.concat(mobileNav).forEach(function(b){b.addEventListener('click',function(){go(Number(b.dataset.go));});});
+    // The next Tab continues in the section that was picked, not in the menu.
+    function land(s){s.tabIndex=-1;s.focus({preventScroll:true});s.addEventListener('blur',function(){s.removeAttribute('tabindex');},{once:true});}
+    desktopNav.concat(mobileNav).forEach(function(b){b.addEventListener('click',function(){var i=Number(b.dataset.go);go(i);if(sections[i])land(sections[i]);});});
     document.addEventListener('keydown',function(e){if(e.key==='Escape')closeIndex();});
     // Firefox leaves a tabbed-to control under the fixed bar and ignores scroll-margin there.
     document.addEventListener('keyup',function(e){if(e.key!=='Tab')return;var c=document.activeElement;if(!c||!c.closest('section')||!/^(A|BUTTON|INPUT)$/.test(c.tagName))return;var r=c.getBoundingClientRect(),clear=document.querySelector('.top-bar').offsetHeight+12;if(r.top<clear-1&&r.height<innerHeight-clear)window.scrollBy({top:r.top-clear,behavior:'instant'});});

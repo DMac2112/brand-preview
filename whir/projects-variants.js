@@ -116,10 +116,10 @@
     }
     /* Turning a phone swaps both pictures for another size, and the browser empties the old ones
        while the new ones load. From then on only a failed picture is missing, not a loading one. */
-    var paired = false;
+    var paired = false, kept = 50;
     function has(img) { return img.complete ? img.naturalWidth > 0 : paired; }
     function loaded() {
-      var a = has(after), b = has(before);
+      var a = has(after), b = has(before), was = range.disabled;
       if (a && b) paired = true;
       range.hidden = range.disabled = seam.hidden = !(a && b);
       before.setAttribute('aria-hidden', String(!b));
@@ -127,8 +127,10 @@
       box.classList.toggle('is-single', range.disabled);
       if (range.disabled) {
         cancel();
+        if (!was && done) kept = value;
         set(b || (!a && !before.complete) ? 100 : 0);
       } else if (!done) set(100);
+      else if (was) set(kept); // both pictures are back: so is the visitor's comparison
       play();
     }
 
@@ -166,7 +168,10 @@
       function paint() {
         d.paint = 0;
         var rect = box.getBoundingClientRect();
-        if (rect.width) set(100 * (d.xNow - rect.left) / rect.width);
+        // The line keeps its distance from the finger at first and slides under it over 120 pixels,
+        // so a handle caught off-centre never jumps and both ends stay in reach.
+        var x = d.xNow - d.off * Math.max(0, 1 - Math.abs(d.xNow - d.x) / 120);
+        if (rect.width) set(100 * (x - rect.left) / rect.width);
       }
       if (up) {
         cancelAnimationFrame(d.paint);
@@ -177,8 +182,10 @@
     }
     box.addEventListener('pointerdown', function (e) {
       if (range.disabled || e.button || !e.isPrimary || e.ctrlKey || drag) return;
-      var touch = e.pointerType === 'touch', handle = seam.contains(e.target);
+      var touch = e.pointerType === 'touch', handle = seam.contains(e.target),
+        rect = box.getBoundingClientRect();
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, touch: touch, handle: handle,
+        off: handle ? e.clientX - rect.left - rect.width * value / 100 : 0,
         swipe: !handle && box.closest('.pv-row.can-scroll'), listeners: new AbortController() };
       pause();
       var active = { signal: drag.listeners.signal, capture: true };
