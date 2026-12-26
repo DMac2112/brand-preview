@@ -114,8 +114,13 @@
       }, { threshold: limit });
       observer.observe(box);
     }
+    /* Turning a phone swaps both pictures for another size, and the browser empties the old ones
+       while the new ones load. From then on only a failed picture is missing, not a loading one. */
+    var paired = false;
+    function has(img) { return img.complete ? img.naturalWidth > 0 : paired; }
     function loaded() {
-      var a = after.complete && after.naturalWidth, b = before.complete && before.naturalWidth;
+      var a = has(after), b = has(before);
+      if (a && b) paired = true;
       range.hidden = range.disabled = seam.hidden = !(a && b);
       before.setAttribute('aria-hidden', String(!b));
       after.setAttribute('aria-hidden', String(!a));
