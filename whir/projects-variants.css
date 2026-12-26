@@ -115,7 +115,8 @@
 }
 .pv .pv-compare .pv-image { position: absolute; inset: 0; pointer-events: none; }
 .pv .pv-picture { display: contents; }
-.pv .pv-before { clip-path: inset(0 calc(100% - var(--seam)) 0 0); }
+/* 1px over the frame on every side: at fractional sizes the edge rows of the old picture are half transparent and the new one would show through. */
+.pv .pv-compare .pv-before { inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); clip-path: inset(0 calc(100% - var(--seam)) 0 0); }
 .pv .pv-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 /* Leave native scrolling on the strip except for the 44px seam. */
 .pv-row.can-scroll .pv-compare, .pv .pv-compare.is-single { touch-action: manipulation; }

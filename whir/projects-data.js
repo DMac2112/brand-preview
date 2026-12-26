@@ -37,7 +37,7 @@ window.PROTO_PROJECTS = [
     "image": "img/arsmedica-po-karta.webp",
     "phone": "img/arsmedica-po-tel-520.webp 520w, img/arsmedica-po-tel.webp 780w",
     "before": {
-      "image": "img/arsmedica-przed-karta.webp",
+      "image": "img/arsmedica-przed-karta.webp?v=2",
       "phone": "img/arsmedica-przed-tel-520.webp 520w, img/arsmedica-przed-tel.webp 780w"
     },
     "url": "https://e-arsmedica.pl/",
