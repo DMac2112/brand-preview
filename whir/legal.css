@@ -73,7 +73,7 @@ h1,h2{font-weight:600;font-stretch:85%;font-variation-settings:"wdth" 85;letter-
 .basis dt{color:var(--steel-text)}
 .basis dd{margin:0}
 
-/* placeholders Dominik still has to fill in */
+/* text still to be filled in */
 .todo{background:var(--mist);color:var(--ink);border:1px dashed var(--ink);padding:0 .3em;font-weight:600;font-size:.95em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 
 /* tables (storage list) */
