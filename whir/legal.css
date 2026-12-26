@@ -13,7 +13,7 @@
 :root[data-theme="dark"]{--bg:#111315;--ink:#ECEEF0;--steel:#7D848B;--steel-text:#8B9299;--mist:#1E2125;color-scheme:dark}
 
 *{box-sizing:border-box}
-html{background:var(--bg);-webkit-text-size-adjust:100%}
+html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 "Instrument Sans","Instrument Fallback",Arial,sans-serif;overflow-x:hidden}
 a{color:inherit;text-decoration:underline;text-decoration-color:var(--steel);text-decoration-thickness:1px;text-underline-offset:3px}
 a:hover{text-decoration-color:var(--ink)}
@@ -48,6 +48,9 @@ h1,h2{font-weight:600;font-stretch:85%;font-variation-settings:"wdth" 85;letter-
 
 .doc-head{grid-area:head}
 .doc h1{font-size:clamp(44px,6.4vw,92px);line-height:.96;max-width:6.697em}
+/* A phone can enlarge the text alone. The page title already fills the screen, so only the rest grows, and a word too long for its line breaks. */
+.doc h1{-webkit-text-zoom:reset}
+.doc{overflow-wrap:break-word}
 .updated{margin-top:22px;font-size:15px;color:var(--steel-text)}
 .gist{margin-top:56px}
 .doc-body{grid-area:body}
