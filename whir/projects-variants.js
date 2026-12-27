@@ -25,6 +25,7 @@
     link.setAttribute('aria-label', link.textContent + ': ' + project.label + ' (otwiera się w nowej karcie)');
     row.appendChild(link);
     if (project.page) {
+      link.classList.add('pv-out');
       var about = element('a', 'pv-link pv-about', 'O projekcie');
       about.href = project.page;
       about.setAttribute('aria-label', 'O projekcie: ' + project.label);
@@ -208,6 +209,15 @@
     }, opts);
     range.addEventListener('input', function () { var v = +range.value; cancel(); take(); set(v); }, opts);
     range.addEventListener('focus', take, opts);
+    // One press of an arrow key moves the line far enough to see; with Shift it moves by one per cent.
+    range.addEventListener('keydown', function (e) {
+      var way = /^Arrow(Right|Up)$/.test(e.key) ? 1 : /^Arrow(Left|Down)$/.test(e.key) ? -1 : 0;
+      if (!way || e.altKey || e.ctrlKey || e.metaKey) return;
+      e.preventDefault();
+      cancel();
+      take();
+      set(Math.round(value) + way * (e.shiftKey ? 1 : 5));
+    }, opts);
 
     function hide() { cancel(); pause(); }
     window.addEventListener('pagehide', hide, opts);

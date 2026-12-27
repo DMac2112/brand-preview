@@ -93,9 +93,10 @@
 }
 .pv .pv-link:hover { text-decoration-color: var(--ink); }
 .pv .pv-card { position: relative; }
+/* The card leads to the project's own page. The client's site opens only from its own link. */
 .pv .pv-link::after { content: ""; position: absolute; inset: 0; }
-.pv .pv-about { position: relative; z-index: 1; }
-.pv .pv-about::after { inset: -9px -8px; }
+.pv .pv-out { position: relative; z-index: 1; }
+.pv .pv-out::after { inset: -9px -8px; }
 .pv .pv-card:focus-within .pv-media { border-color: var(--ink); }
 .pv :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 @media (hover: hover) {
