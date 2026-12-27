@@ -24,26 +24,6 @@
   var year = document.querySelector('[data-year]');
   if (year) year.textContent = String(new Date().getFullYear());
 
-  // Turning a phone and turning it back returns to the same line. Browsers alone lose it near the page end,
-  // where the turned page is too short to reach the spot.
-  if (window.matchMedia('(pointer: coarse)').matches) {
-    var width = root.clientWidth, place = window.scrollY, turnedAt = 0, left = null;
-    window.addEventListener('scroll', function () {
-      if (root.clientWidth !== width) return;
-      place = window.scrollY;
-      // Just after a turn it is the browser that scrolls, not the visitor.
-      if (left && performance.now() - turnedAt < 500) left.rest = place;
-    }, { passive: true });
-    window.addEventListener('resize', function () {
-      if (root.clientWidth === width) return;
-      if (!left || Math.abs(place - left.rest) > 2) left = { width: width, y: place };
-      width = root.clientWidth;
-      turnedAt = performance.now();
-      if (left.width === width) window.scrollTo({ top: left.y, behavior: 'instant' });
-      place = left.rest = window.scrollY;
-    });
-  }
-
   // highlight the section being read in the index
   var links = [].slice.call(document.querySelectorAll('.index a[href^="#"]'));
   if (links.length && 'IntersectionObserver' in window) {
@@ -70,33 +50,47 @@
 })();
 
 (function () {
-  // On a computer: zooming the page or resizing the window keeps the line being read where it is on the screen.
-  if (!window.matchMedia('(pointer: fine)').matches) return;
-  // at: where on the screen that line is (0 top, 1 bottom); rest: where the page came to rest after the last change.
-  var root = document.documentElement, width = root.clientWidth, line = null, at = 0, rest = -9, timer = 0;
+  // Turning a phone or resizing the window: what stood near the top stays near the top.
+  // at: its distance from the top; part: for one that began above the window, how much of it was above the upper third.
+  var root = document.documentElement, width = root.clientWidth, line = null, at = 0, part = 0, rest = -9, queued = 0, settling = 0;
   function note() {
-    timer = 0;
+    queued = 0;
+    if (settling || root.clientWidth !== width) return;
     line = null;
-    if (window.scrollY < 2 || root.clientWidth !== width) return;
-    var best = Infinity, all = document.querySelectorAll('main h1,main h2,main h3,main p,main li,main dt,main dd');
+    if (window.scrollY < 2) return;
+    var third = window.innerHeight / 3, best = Infinity, all = document.querySelectorAll('main h1,main h2,main h3,main p,main li,main dt,main dd,main img');
     for (var i = 0; i < all.length; i++) {
-      var box = all[i].getBoundingClientRect(), off = Math.abs(box.top / window.innerHeight - 0.3);
-      if (box.height && off < best) { best = off; line = all[i]; at = box.top / window.innerHeight; }
+      var box = all[i].getBoundingClientRect();
+      if (!box.height || box.bottom <= 0 || box.right <= 0 || box.left >= width) continue;
+      // First choice: the highest one that starts in the upper third. Else the smallest one across it, else the nearest.
+      var off = box.top >= 0 && box.top < third ? box.top : box.top < third && box.bottom > third ? 1e5 + box.height : 2e5 + Math.abs(box.top - third);
+      if (off < best) { best = off; line = all[i]; at = box.top; part = (third - box.top) / box.height; }
     }
   }
+  function place() {
+    if (!line || !line.isConnected) return;
+    var box = line.getBoundingClientRect(), third = window.innerHeight / 3;
+    window.scrollBy({ top: box.top - (at < 0 ? third - part * box.height : Math.min(at, third)), behavior: 'instant' });
+    rest = window.scrollY;
+  }
+  function settled() { window.clearTimeout(settling); settling = 0; }
   window.addEventListener('scroll', function () {
-    if (root.clientWidth !== width || Math.abs(window.scrollY - rest) <= 2) return;
+    // The page's own scroll after a change is not the visitor's.
+    if (queued || settling || root.clientWidth !== width || Math.abs(window.scrollY - rest) <= 2) return;
     rest = -9;
-    window.clearTimeout(timer);
-    timer = window.setTimeout(note, 120);
+    queued = window.requestAnimationFrame(note);
   }, { passive: true });
   window.addEventListener('resize', function () {
     if (root.clientWidth === width) return;
     width = root.clientWidth;
-    // Still scrolling: no line has been noted for this place yet.
-    if (timer || !line) return;
-    window.scrollBy({ top: line.getBoundingClientRect().top - at * window.innerHeight, behavior: 'instant' });
-    rest = window.scrollY;
+    settled();
+    if (!line) return;
+    // Once the layout has settled; a visitor who is already moving the page is left alone.
+    settling = window.setTimeout(function () { place(); settled(); }, 250);
+    window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { if (settling) place(); }); });
+  });
+  ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(function (type) {
+    window.addEventListener(type, settled, { passive: true });
   });
   note();
 })();
