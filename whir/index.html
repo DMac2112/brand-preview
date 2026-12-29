@@ -127,7 +127,7 @@
     .site-foot{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 32px;padding:26px max(8vw,80px) 34px;border-top:1px solid var(--mist);font-size:14px;line-height:1.4;color:var(--steel-text)}.site-foot p{margin:0}.site-foot nav{display:flex;flex-wrap:wrap;gap:6px 24px}.site-foot a{display:inline-block;padding-block:3px;margin-block:-3px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--steel);text-underline-offset:3px}.site-foot a:hover{text-decoration-color:var(--ink)}
     .top-bar{position:fixed;z-index:20;inset:0 0 auto;height:58px;background:var(--bg)}.top-bar::after{content:"";position:absolute;top:100%;left:0;right:0;height:16px;background:linear-gradient(to bottom,var(--bg),var(--bg-transparent));pointer-events:none}.top-name{position:absolute;top:19px;left:24px;font-size:14px;font-weight:600;text-decoration:none}.top-name::after{content:"";position:absolute;inset:-12px -8px}.theme{position:absolute;top:15px;left:102px;width:31px;height:31px;border:1px solid var(--steel);border-radius:50%;background:var(--bg);color:var(--ink);font-size:16px;line-height:1;display:grid;place-items:center}.theme::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}.theme svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}.theme .sun{display:none}:root[data-theme="dark"] .theme .sun{display:block}:root[data-theme="dark"] .theme .moon{display:none}
     
-    main{position:relative;isolation:isolate}.route,.drop{overflow-anchor:none/* the browser must not steer the scroll by the moving zipper */}.route{position:absolute;z-index:0;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.route path{fill:none;stroke:var(--line);stroke-width:1.5;vector-effect:non-scaling-stroke}.drop{position:absolute;z-index:5;width:176px;height:176px;left:0;top:0;pointer-events:none;will-change:transform;transform:translate3d(-120px,-120px,0)}.drop canvas,.drop svg{display:block;width:100%;height:100%}.drop canvas,.drop svg{position:absolute;inset:0;background:transparent}.route #routeTrail{stroke:url(#routeChrome);stroke-width:3;stroke-linecap:round}
+    main{position:relative;isolation:isolate}.route,.drop{overflow-anchor:none/* the browser must not steer the scroll by the moving zipper */}.route{position:absolute;z-index:0;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.route path{fill:none;stroke:var(--line);stroke-width:1.5;vector-effect:non-scaling-stroke}.drop{position:absolute;z-index:5;width:176px;height:176px;left:0;top:0;pointer-events:none;will-change:transform;transform:translate3d(-120px,-120px,0)}.drop.is-narrow{width:48px;height:48px}.drop.is-narrow[data-variant="zamek"]{width:36px;height:36px}.drop canvas,.drop svg{display:block;width:100%;height:100%}.drop canvas,.drop svg{position:absolute;inset:0;background:transparent}.route #routeTrail{stroke:url(#routeChrome);stroke-width:3;stroke-linecap:round}
     section{position:relative;z-index:1;padding:140px max(8vw,80px);min-height:700px}section:focus{outline:none}.section-inner{max-width:1200px;margin:auto;position:relative}h1,h2,h3,p{margin:0}h1,h2{font-weight:600;letter-spacing:-.015em;font-stretch:condensed;font-variation-settings:"wdth" 85}h1{font-size:clamp(44px,7vw,104px);line-height:.98;max-width:6.139em}h2{font-size:clamp(30px,3.6vw,52px);line-height:1.04;margin-bottom:42px}h3{font-weight:600;line-height:1.15}.lead{font-size:clamp(22px,2.1vw,30px);line-height:1.5;font-weight:500;max-width:16.112em;margin-top:50px}.body-copy{max-width:42ch;color:var(--ink)}.muted{color:var(--steel-text)}.path-point{position:absolute;width:1px;height:1px;pointer-events:none}
     .hero{height:100svh;min-height:720px;display:flex;align-items:center}.hero .section-inner{width:100%}.hero .intro{margin-top:28px;max-width:27.972em}.hero .path-point{left:77%;top:49%}.hero .hint{font-size:14px;color:var(--steel-text);margin-top:70px}
     .service h3 a{color:inherit;text-decoration:underline;text-decoration-color:var(--steel);text-decoration-thickness:1px;text-underline-offset:4px}.service h3 a:hover{text-decoration-color:var(--ink)}
@@ -478,10 +478,10 @@
     }
     // Desktop legs are S-curves between markers. If the default curve would cross or brush an obstacle, try curves
     // that turn earlier or later and keep the one with the fewest hits; a leg that already clears is unchanged.
-    // The last leg is the arrival into the contact button and keeps its shape.
+    // The last leg is the arrival into the contact button: it keeps its shape, and what surrounds its end does not count.
     function desktopLeg(prev,p,last,boxes){
       const dy=p.y-prev.y;
-      if(last)return [prev.x,prev.y+dy*.55,p.x-(p.x-prev.x)*.6,p.y];
+      if(last)boxes=boxes.filter(q=>!(p.x>q[0]&&p.x<q[2]&&p.y>q[1]&&p.y<q[3]));
       const curve=(a,b)=>[prev.x,prev.y+dy*a,p.x,p.y-dy*b];
       const steps=Math.max(64,Math.ceil(Math.hypot(p.x-prev.x,dy)/3));
       const hits=c=>{
@@ -492,36 +492,37 @@
         }
         return n;
       };
-      let best=curve(.45,.45),score=hits(best);
+      let best=last?[prev.x,prev.y+dy*.55,p.x-(p.x-prev.x)*.6,p.y]:curve(.45,.45),score=hits(best);
       for(const [a,b] of [[.3,.6],[.2,.75],[.1,.9],[.6,.3],[.75,.2],[.9,.1]]){
-        if(!score)break;
+        if(!score||last)break;
         const c=curve(a,b),s=hits(c);
         if(s<score){best=c;score=s;}
       }
+      best.hits=score;
       return best;
     }
+    // On phones the line weaves through the margins and gaps. On wider screens it swings in curves, unless they would cross text: then it weaves there too.
+    var weaving=winW()<=760;
     function measure(){
       var w=winW(),h=winH();
       // Skip transient tiny viewports (Chromium full-page capture reports 1x1); the next resize rebuilds.
       if(w<200||h<120)return;
       viewW=w;viewH=h;lastWinW=w;lastAngle=orientKey();
-      var mr=main.getBoundingClientRect(), mobile=w<=760, d='';
+      var mr=main.getBoundingClientRect(), d='', rawS=[],rawX=[],rawY=[];
       lastMainW=Math.round(mr.width);lastMainH=Math.round(mr.height);
       mainLeft=mr.left+scrollX;mainTop=mr.top+scrollY;
       route.setAttribute('viewBox','0 0 '+main.clientWidth+' '+main.clientHeight);// not scrollHeight: that still counts the zipper at its old spot
-      var weave=mobile&&mobileLayout(mr);
-      layout=mobile?weave.points:points.map(function(el){
-        var r=el.getBoundingClientRect();
-        return {x:r.left+r.width/2-mr.left,y:r.top+r.height/2-mr.top,el:el};
-      });
-      if(mobile){
-        d=weave.d;path.setAttribute('d',d);
-        total=resampleRoute(weave.rawS,weave.rawX,weave.rawY);
-      }else{
-        var rawS=[],rawX=[],rawY=[],boxes=desktopObstacles(mr);
+      weaving=w<=760;
+      if(!weaving){
+        var boxes=desktopObstacles(mr);
+        layout=points.map(function(el){
+          var r=el.getBoundingClientRect();
+          return {x:r.left+r.width/2-mr.left,y:r.top+r.height/2-mr.top,el:el};
+        });
         layout.forEach(function(p,i){
           if(!i){d='M '+p.x+' '+p.y;p.length=0;rawS.push(0);rawX.push(p.x);rawY.push(p.y);return;}
           var prev=layout[i-1],c=desktopLeg(prev,p,i===layout.length-1,boxes);
+          if(c.hits)weaving=true;// enlarged text or wide letter spacing left the wide curves no room
           d+=' C '+c[0]+' '+c[1]+' '+c[2]+' '+c[3]+' '+p.x+' '+p.y;
           for(var k=1;k<=128;k++){
             var u=k/128,r=1-u;
@@ -532,15 +533,20 @@
           }
           p.length=rawS[rawS.length-1];
         });
-        path.setAttribute('d',d);
-        total=resampleRoute(rawS,rawX,rawY);
       }
+      if(weaving){
+        var weave=mobileLayout(mr);
+        layout=weave.points;d=weave.d;rawS=weave.rawS;rawX=weave.rawX;rawY=weave.rawY;
+      }
+      drop.classList.toggle('is-narrow',weaving);
+      path.setAttribute('d',d);
+      total=resampleRoute(rawS,rawX,rawY);
       trail.setAttribute('d',d);trail.style.strokeDasharray=String(total);lastTrailOff='';
       samples=[];
       drop.style.transform='none';// left at its old spot, the zipper itself would count as page height when the page gets shorter; placeDrop(true) puts it back below
       docH=root.scrollHeight;
       maxScroll=Math.max(1,docH-h);
-      if(mobile){
+      if(weaving){
         samples=mobileProgress(layout,total,h,maxScroll,mainTop);
       }else{
         var count=Math.max(2,Math.ceil(total/8));
@@ -578,10 +584,10 @@
     }
     // Match the zipper viewport to its swing envelope. The SVG viewBox
     // tracks the host size 1:1, so the teeth, slider and tab keep their scale.
-    function dropSize(){return viewW<=760?(variantId==='zamek'?36:48):176;}
+    function dropSize(){return weaving?(variantId==='zamek'?36:48):176;}
     function placeDrop(force,dt){
       if(!total)return;
-      var p=pointAtCached(dropLen,ptBuf),size=dropSize(),finish=viewW<=760?48:176,settle=Math.max(0,Math.min(1,(dropLen-(total-finish))/finish)),scale=1-.74*settle;
+      var p=pointAtCached(dropLen,ptBuf),size=dropSize(),finish=weaving?48:176,settle=Math.max(0,Math.min(1,(dropLen-(total-finish))/finish)),scale=1-.74*settle;
       var left=p.x-size/2,top=p.y-size/2;
       if(force||Math.abs(left-lastTx)>.01||Math.abs(top-lastTy)>.01||Math.abs(scale-lastScale)>.0005){
         drop.style.transform='translate3d('+left.toFixed(2)+'px,'+top.toFixed(2)+'px,0) scale('+scale.toFixed(4)+')';
@@ -633,7 +639,7 @@
           if(token!==loadToken)return;
           if(err){console.warn('V6 traveller '+id+' failed to load: '+err.message);return selectVariant('lite',false);}
           clearDrop();
-          var env={reduce:reduce,mobile:viewW<=760};for(var k in travellerEnv)env[k]=travellerEnv[k];
+          var env={reduce:reduce,mobile:weaving};for(var k in travellerEnv)env[k]=travellerEnv[k];
           try{dropVariant=window.Travellers.create(id,drop,env);}catch(e){console.warn('V6 traveller '+id+' crashed: '+e.message);return selectVariant('lite',false);}
           variantId=id;drop.setAttribute('data-variant',id);slowVisibleMs=0;avg=16.7;placeDropSafe();resizeDrop();if(dropVariant.relayout)dropVariant.relayout();syncTrail();
         });
@@ -642,7 +648,7 @@
       var chosen=lowEnd?'lite':id;
       if(chosen!==id)fallbackNotice('low-end guard');
       clearDrop();
-      dropVariant=window.DropVariants.create(chosen,drop,{reduce:reduce,mobile:viewW<=760});
+      dropVariant=window.DropVariants.create(chosen,drop,{reduce:reduce,mobile:weaving});
       variantId=dropVariant.isLite?'lite':chosen;
       if(dropVariant.isLite&&chosen!=='lite'){lowEnd=true;fallbackNotice(dropVariant.fallbackReason||'WebGL unavailable');}
       drop.setAttribute('data-variant',variantId);slowVisibleMs=0;avg=16.7;
@@ -664,7 +670,7 @@
     window.addEventListener('pointermove',function(e){
       if((e.pointerType==='mouse'||e.pointerType==='pen')&&e.clientX>=0&&e.clientY>=0&&e.clientX<=viewW&&e.clientY<=viewH){
         pointerX=e.clientX;pointerY=e.clientY;
-        if(reduce||viewW<=760||!total)return;
+        if(reduce||weaving||!total)return;
         var sx=mainLeft+dropX-scrollX,sy=mainTop+dropY-scrollY;
         if(sy<=-90||sy>=viewH+90)return;
         var rad=dropVariant&&dropVariant.pointerRadius;
@@ -688,7 +694,7 @@
       var y=scrollY,target=lengthAtY(startY+(endY-startY)*Math.min(1,y/maxScroll)),prevLen=dropLen;
       // Mobile progress already accounts for the viewport. A second easing
       // here would drag the slider above it during sustained touch scrolling.
-      dropLen=reduce||viewW<=760?target:dropLen+(target-dropLen)*(1-Math.exp(-dt/105));if(Math.abs(target-dropLen)<.05)dropLen=target;
+      dropLen=reduce||weaving?target:dropLen+(target-dropLen)*(1-Math.exp(-dt/105));if(Math.abs(target-dropLen)<.05)dropLen=target;
       var dropMoved=Math.abs(dropLen-prevLen)>.001,lenisMoving=!!(lenis&&lenis.isSmooth);
       placeDrop(false,dt);
       // Jumped far away (Home key, logo link, scrollbar): put the zipper there at once instead of easing it across the page.
@@ -705,8 +711,8 @@
       // Off screen the zipper itself can wait, but the teeth it leaves open or closed run through the whole page.
       if(dropVariant&&(drawNeeded||dropMoved||(visible&&!reduce))){
         dropState.vel=scrollVelocity;dropState.dt=dt;dropState.dark=root.dataset.theme==='dark';
-        dropState.px=pointerX===null||viewW<=760?null:pointerX-screenX;
-        dropState.py=pointerY===null||viewW<=760?null:pointerY-screenY;
+        dropState.px=pointerX===null||weaving?null:pointerX-screenX;
+        dropState.py=pointerY===null||weaving?null:pointerY-screenY;
         dropState.tx=tangentX;dropState.ty=tangentY;dropState.len=dropLen;dropState.total=total;dropState.progress=total?dropLen/total:0;dropState.section=active;dropState.sx=screenX;dropState.sy=screenY;
         dropVariant.frame(t,dropState);drawNeeded=false;
       }
