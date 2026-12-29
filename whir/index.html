@@ -155,7 +155,7 @@
   <header class="top-bar">
   <a class="top-name" href="#start">whir</a>
   <button class="theme" type="button" aria-label="Włącz tryb ciemny"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 16.4A8.5 8.5 0 0 1 7.6 4.5 8.5 8.5 0 1 0 19.5 16.4Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1"/></svg></button>
-  <div class="mobile-index"><button class="index-toggle" type="button" aria-expanded="false" aria-controls="index-list">Spis</button><nav class="index-list" id="index-list" aria-label="Spis sekcji">
+  <div class="mobile-index"><button class="index-toggle" type="button" aria-expanded="false" aria-controls="index-list">Spis</button><nav class="index-list" id="index-list" data-lenis-prevent-wheel aria-label="Spis sekcji">
     <button type="button" data-go="0" aria-current="true">Start</button><button type="button" data-go="1">Co robimy</button><button type="button" data-go="2">Realizacje</button><button type="button" data-go="3">Porozmawiajmy</button>
   </nav></div>
   </header>
@@ -257,6 +257,9 @@
     function setActive(i){if(i===active)return;active=i;desktopNav.concat(mobileNav).forEach(function(b){if(Number(b.dataset.go)===i)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});}
     function closeIndex(){index.classList.remove('open');indexToggle.setAttribute('aria-expanded','false');}
     indexToggle.addEventListener('click',function(){var open=!index.classList.contains('open');index.classList.toggle('open',open);indexToggle.setAttribute('aria-expanded',open?'true':'false');});
+    // Tab or a tap elsewhere closes the menu; so does turning the phone (see resize).
+    index.addEventListener('focusout',function(e){if(e.relatedTarget&&!index.contains(e.relatedTarget))closeIndex();});
+    document.addEventListener('pointerdown',function(e){if(!index.contains(e.target))closeIndex();},{passive:true});
     function scrollToSection(i,immediate){var target=sections[i];if(lenis){lenis.scrollTo(target,{immediate:immediate,duration:0.8});wake();}else target.scrollIntoView({behavior:immediate||reduce?'auto':'smooth',block:'start'});}
     function go(i){if(i<0||i>=sections.length)return;
       // A second click while the cover is up: same target, let it finish; another target, keep the cover and go there.
@@ -725,6 +728,7 @@
         viewH=h;if(docH>0)maxScroll=Math.max(1,docH-h);
         return;
       }
+      if(w!==lastWinW)closeIndex();
       lastWinW=w;lastAngle=ang;scheduleMeasure();
     },{passive:true});
     function onRotate(){
