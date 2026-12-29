@@ -210,8 +210,8 @@
       }
     }, opts);
     range.addEventListener('input', function () { var v = +range.value; cancel(); take(); set(v); }, opts);
-    // Reached with Tab before its first show: start in the middle, with both pictures in sight.
-    range.addEventListener('focus', function () { if (done) return; take(); if (!drag) set(50); }, opts);
+    // Reached with Tab before its first show: start in the middle, with both pictures in sight. During the show it stops where it is.
+    range.addEventListener('focus', function () { if (done) return; take(); if (!drag && value === 100) set(50); }, opts);
     // One press of an arrow key moves the line far enough to see; with Shift it moves by one per cent.
     range.addEventListener('keydown', function (e) {
       var way = /^Arrow(Right|Up)$/.test(e.key) ? 1 : /^Arrow(Left|Down)$/.test(e.key) ? -1 : 0;

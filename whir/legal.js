@@ -72,9 +72,9 @@
     for (var i = 0; i < all.length; i++) {
       var box = all[i].getBoundingClientRect();
       if (!box.height || box.bottom <= 0 || box.right <= 0 || box.left >= width) continue;
-      // First choice: the highest one that starts between the bar and the upper third. Then the smallest one that the bar cuts and that still shows a line of text, then the nearest.
+      // First choice: the highest one that starts between the bar and the upper third. Then the smallest one that the bar cuts and that still shows a line of text, then the nearest one in sight, then the nearest.
       var cut = box.top < top && box.bottom >= top + 24;
-      var off = box.top >= top && box.top < third ? box.top : cut ? 1e5 + box.height : 2e5 + Math.abs(box.top - third);
+      var off = box.top >= top && box.top < third ? box.top : cut ? 1e5 + box.height : (box.top < top || box.top > tall ? 3e5 : 2e5) + Math.abs(box.top - third);
       if (off < best) { best = off; line = all[i]; at = cut ? top : box.top; part = (at - box.top) / box.height; clear = at >= top; }
     }
   }
@@ -95,7 +95,7 @@
     if (window.innerHeight !== high) {
       high = window.innerHeight;
       if (rest >= 0) rest = window.scrollY;
-      else { window.clearTimeout(late); late = window.setTimeout(note, 200); }
+      else { window.clearTimeout(late); late = window.setTimeout(note, 400); }
       return;
     }
     rest = -9;
@@ -105,6 +105,7 @@
     if (root.clientWidth === width) return;
     width = root.clientWidth;
     settled();
+    window.clearTimeout(late);
     if (!line) return;
     // Once the layout has settled; a visitor who is already moving the page is left alone.
     settling = window.setTimeout(function () { place(); settled(); }, 250);
