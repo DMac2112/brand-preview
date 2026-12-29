@@ -3,7 +3,7 @@ window.PROTO_PROJECTS = [
   {
     "label": "RubiCall",
     "status": "Nowa strona firmy sprzątającej",
-    "description": "Pierwsza wersja powstała w\u00a0latach 2022–\u20602023. Od tego czasu dużo się nauczyliśmy, więc w\u00a0grudniu 2026 zbudowaliśmy stronę od\u00a0nowa.",
+    "description": "Pierwsza wersja powstała w\u00a0latach 2022–\u20602023. Od tego czasu dużo się nauczyliśmy, więc w\u00a0grudniu 2026\u00a0r. zbudowaliśmy stronę od\u00a0nowa.",
     "image": "img/rubicall-po-karta.webp",
     "phone": "img/rubicall-po-tel-520.webp 520w, img/rubicall-po-tel.webp 780w",
     "before": {

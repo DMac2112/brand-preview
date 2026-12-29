@@ -9,7 +9,6 @@
   function syncTheme() {
     var dark = root.dataset.theme === 'dark';
     if (themeButton) {
-      themeButton.setAttribute('aria-pressed', dark ? 'true' : 'false');
       themeButton.setAttribute('aria-label', dark ? 'Włącz tryb jasny' : 'Włącz tryb ciemny');
     }
     if (themeColor) themeColor.setAttribute('content', dark ? '#111315' : '#F7F8F9');
@@ -18,6 +17,12 @@
   if (themeButton) themeButton.addEventListener('click', function () {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('dm-theme', root.dataset.theme); } catch (e) {}
+    syncTheme();
+  });
+  // Back and Forward bring the page back as it was left: take the theme chosen on another page since.
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    try { root.dataset.theme = localStorage.getItem('dm-theme') === 'dark' ? 'dark' : 'light'; } catch (x) {}
     syncTheme();
   });
 

@@ -13,7 +13,7 @@
 
 - [Arsmedica](https://whir.pl/realizacje/arsmedica): nowa strona przychodni z godzinami przyjęć, ofertą, zamawianiem recept przez formularz i panelem do edycji treści
 - [Obsługa najmu krótkoterminowego](https://whir.pl/realizacje/najem-krotkoterminowy): strona z osobnymi częściami dla właścicieli mieszkań i dla gości
-- [RubiCall](https://whir.pl/realizacje/rubicall): strona firmy sprzątającej z Belfastu, pierwsza wersja z lat 2022–2023, w grudniu 2026 zbudowana od nowa
+- [RubiCall](https://whir.pl/realizacje/rubicall): strona firmy sprzątającej z Belfastu, pierwsza wersja z lat 2022–2023, w grudniu 2026 r. zbudowana od nowa
 
 ## Kontakt
 
