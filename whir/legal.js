@@ -19,12 +19,13 @@
     try { localStorage.setItem('dm-theme', root.dataset.theme); } catch (e) {}
     syncTheme();
   });
-  // Back and Forward bring the page back as it was left: take the theme chosen on another page since.
-  window.addEventListener('pageshow', function (e) {
-    if (!e.persisted) return;
+  // Back and Forward bring the page back as it was left, and the theme may be changed in another tab: take the latest choice.
+  function savedTheme() {
     try { root.dataset.theme = localStorage.getItem('dm-theme') === 'dark' ? 'dark' : 'light'; } catch (x) {}
     syncTheme();
-  });
+  }
+  window.addEventListener('pageshow', function (e) { if (e.persisted) savedTheme(); });
+  window.addEventListener('storage', function (e) { if (e.key === 'dm-theme') savedTheme(); });
 
   var year = document.querySelector('[data-year]');
   if (year) year.textContent = String(new Date().getFullYear());
@@ -56,27 +57,34 @@
 
 (function () {
   // Turning a phone or resizing the window: what stood near the top stays near the top.
-  // at: its distance from the top, tall: the window's height then; part: for one that began above the window, how much of it was above the upper third.
-  var root = document.documentElement, width = root.clientWidth, line = null, at = 0, tall = 1, part = 0, rest = -9, high = 0, queued = 0, settling = 0;
+  // It follows one point of one line, its start or the place where the bar on top cuts it. at: the point's distance from the top, part: how far down the line it is,
+  // tall: the window's height then, clear: the point was not hidden behind the bar.
+  var root = document.documentElement, width = root.clientWidth, line = null, at = 0, tall = 1, part = 0, clear = false, rest = -9, high = 0, queued = 0, late = 0, settling = 0;
+  function bar() { var top = document.querySelector('.top-bar'); return top ? top.offsetHeight : 0; }
   function note() {
     queued = 0;
     if (settling || root.clientWidth !== width) return;
     line = null;
+    high = window.innerHeight;
     if (window.scrollY < 2) return;
     tall = window.innerHeight;
-    var third = tall / 3, best = Infinity, all = document.querySelectorAll('main h1,main h2,main h3,main p,main li,main dt,main dd,main img');
+    var third = tall / 3, top = bar(), best = Infinity, all = document.querySelectorAll('main h1,main h2,main h3,main p,main li,main dt,main dd,main img');
     for (var i = 0; i < all.length; i++) {
       var box = all[i].getBoundingClientRect();
       if (!box.height || box.bottom <= 0 || box.right <= 0 || box.left >= width) continue;
-      // First choice: the highest one that starts in the upper third. Else the smallest one across it, else the nearest.
-      var off = box.top >= 0 && box.top < third ? box.top : box.top < third && box.bottom > third ? 1e5 + box.height : 2e5 + Math.abs(box.top - third);
-      if (off < best) { best = off; line = all[i]; at = box.top; part = (third - box.top) / box.height; }
+      // First choice: the highest one that starts between the bar and the upper third. Then the smallest one that the bar cuts and that still shows a line of text, then the nearest.
+      var cut = box.top < top && box.bottom >= top + 24;
+      var off = box.top >= top && box.top < third ? box.top : cut ? 1e5 + box.height : 2e5 + Math.abs(box.top - third);
+      if (off < best) { best = off; line = all[i]; at = cut ? top : box.top; part = (at - box.top) / box.height; clear = at >= top; }
     }
   }
   function place() {
     if (!line || !line.isConnected) return;
     var box = line.getBoundingClientRect(), third = window.innerHeight / 3;
-    window.scrollBy({ top: box.top - (at < 0 ? third - part * box.height : Math.min(at, Math.max(third, at * window.innerHeight / tall))), behavior: 'instant' });
+    // As far from the top as before; in a lower window no further down than the upper third or the same share of the window.
+    var to = Math.min(at, Math.max(third, at * window.innerHeight / tall));
+    if (clear) to = Math.max(to, bar());
+    window.scrollBy({ top: box.top + part * box.height - to, behavior: 'instant' });
     rest = window.scrollY;
     high = window.innerHeight;
   }
@@ -84,7 +92,12 @@
   window.addEventListener('scroll', function () {
     // The page's own scroll after a change is not the visitor's. Nor is the browser's own when only the height of the window changes.
     if (queued || settling || root.clientWidth !== width || Math.abs(window.scrollY - rest) <= 2) return;
-    if (rest >= 0 && window.innerHeight !== high) { rest = window.scrollY; high = window.innerHeight; return; }
+    if (window.innerHeight !== high) {
+      high = window.innerHeight;
+      if (rest >= 0) rest = window.scrollY;
+      else { window.clearTimeout(late); late = window.setTimeout(note, 200); }
+      return;
+    }
     rest = -9;
     queued = window.requestAnimationFrame(note);
   }, { passive: true });
@@ -97,7 +110,7 @@
     settling = window.setTimeout(function () { place(); settled(); }, 250);
     window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { if (settling) place(); }); });
   });
-  ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(function (type) {
+  ['touchstart', 'touchmove', 'wheel', 'keydown', 'pointerdown'].forEach(function (type) {
     window.addEventListener(type, function () { settled(); rest = -9; }, { passive: true });
   });
   note();

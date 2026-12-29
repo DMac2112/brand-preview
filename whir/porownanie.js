@@ -90,9 +90,11 @@
       var a = has(after), b = has(before), was = range.disabled;
       if (a && b) paired = true;
       range.hidden = range.disabled = seam.hidden = !(a && b);
-      before.setAttribute('aria-hidden', String(!b));
-      after.setAttribute('aria-hidden', String(!a));
+      // hidden from screen readers only once it has failed, not while it is still to come
+      before.setAttribute('aria-hidden', String(before.complete && !b));
+      after.setAttribute('aria-hidden', String(after.complete && !a));
       box.classList.toggle('is-single', range.disabled);
+      old.style.visibility = fresh.style.visibility = a || b ? '' : 'hidden'; // no picture, nothing to label
       if (range.disabled) {
         cancel();
         if (!was && done) kept = value;
@@ -175,7 +177,8 @@
       }
     }, opts);
     range.addEventListener('input', function () { var v = +range.value; cancel(); take(); set(v); }, opts);
-    range.addEventListener('focus', take, opts);
+    // Reached with Tab before its first show: start in the middle, with both pictures in sight.
+    range.addEventListener('focus', function () { if (done) return; take(); if (!drag) set(50); }, opts);
     // One press of an arrow key moves the line far enough to see; with Shift it moves by one per cent.
     range.addEventListener('keydown', function (e) {
       var way = /^Arrow(Right|Up)$/.test(e.key) ? 1 : /^Arrow(Left|Down)$/.test(e.key) ? -1 : 0;
