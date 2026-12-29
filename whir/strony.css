@@ -65,6 +65,8 @@
 .shot-side-new{right:10px}
 .shot-frame.is-old .shot-side-new,.shot-frame.is-new .shot-side-old{opacity:0}
 .shot figcaption{margin-top:14px;font-size:15px;line-height:1.4;color:var(--steel-text)}
+/* The caption speaks of two pictures: shown only while both are there to compare. */
+.shot:not(.is-live) figcaption,.shot-frame.is-single+figcaption{visibility:hidden}
 
 /* sections */
 /* project list on /strony-internetowe: three large text links of one size, each with its picture beside it, each a stop on the route */

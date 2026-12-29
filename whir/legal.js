@@ -56,14 +56,15 @@
 
 (function () {
   // Turning a phone or resizing the window: what stood near the top stays near the top.
-  // at: its distance from the top; part: for one that began above the window, how much of it was above the upper third.
-  var root = document.documentElement, width = root.clientWidth, line = null, at = 0, part = 0, rest = -9, queued = 0, settling = 0;
+  // at: its distance from the top, tall: the window's height then; part: for one that began above the window, how much of it was above the upper third.
+  var root = document.documentElement, width = root.clientWidth, line = null, at = 0, tall = 1, part = 0, rest = -9, high = 0, queued = 0, settling = 0;
   function note() {
     queued = 0;
     if (settling || root.clientWidth !== width) return;
     line = null;
     if (window.scrollY < 2) return;
-    var third = window.innerHeight / 3, best = Infinity, all = document.querySelectorAll('main h1,main h2,main h3,main p,main li,main dt,main dd,main img');
+    tall = window.innerHeight;
+    var third = tall / 3, best = Infinity, all = document.querySelectorAll('main h1,main h2,main h3,main p,main li,main dt,main dd,main img');
     for (var i = 0; i < all.length; i++) {
       var box = all[i].getBoundingClientRect();
       if (!box.height || box.bottom <= 0 || box.right <= 0 || box.left >= width) continue;
@@ -75,13 +76,15 @@
   function place() {
     if (!line || !line.isConnected) return;
     var box = line.getBoundingClientRect(), third = window.innerHeight / 3;
-    window.scrollBy({ top: box.top - (at < 0 ? third - part * box.height : Math.min(at, third)), behavior: 'instant' });
+    window.scrollBy({ top: box.top - (at < 0 ? third - part * box.height : Math.min(at, Math.max(third, at * window.innerHeight / tall))), behavior: 'instant' });
     rest = window.scrollY;
+    high = window.innerHeight;
   }
   function settled() { window.clearTimeout(settling); settling = 0; }
   window.addEventListener('scroll', function () {
-    // The page's own scroll after a change is not the visitor's.
+    // The page's own scroll after a change is not the visitor's. Nor is the browser's own when only the height of the window changes.
     if (queued || settling || root.clientWidth !== width || Math.abs(window.scrollY - rest) <= 2) return;
+    if (rest >= 0 && window.innerHeight !== high) { rest = window.scrollY; high = window.innerHeight; return; }
     rest = -9;
     queued = window.requestAnimationFrame(note);
   }, { passive: true });
@@ -95,7 +98,7 @@
     window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { if (settling) place(); }); });
   });
   ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(function (type) {
-    window.addEventListener(type, settled, { passive: true });
+    window.addEventListener(type, function () { settled(); rest = -9; }, { passive: true });
   });
   note();
 })();
