@@ -35,6 +35,8 @@ h1,h2{font-weight:600;font-stretch:85%;font-variation-settings:"wdth" 85;letter-
 .theme::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
 .theme svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}
 .theme .sun{display:none}
+.lang{position:relative;width:31px;height:31px;border:1px solid var(--steel);border-radius:50%;font-size:12px;font-weight:600;line-height:1;text-decoration:none;display:grid;place-items:center}
+.lang::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
 :root[data-theme="dark"] .theme .sun{display:block}
 :root[data-theme="dark"] .theme .moon{display:none}
 

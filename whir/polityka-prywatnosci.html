@@ -30,7 +30,7 @@
   <meta name="twitter:image:alt" content="whir. Robimy strony internetowe.">
   <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/instrument-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-  <script>try{if(localStorage.getItem('dm-theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
+  <script>try{if(location.hash==='#dark'){localStorage.setItem('dm-theme','dark');history.replaceState(null,'',location.pathname);}if(localStorage.getItem('dm-theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
   <link rel="stylesheet" href="/legal.css">
   <noscript><style>.theme{display:none!important}</style></noscript>
 </head>
@@ -40,6 +40,7 @@
     <a class="top-name" href="/">whir</a>
     <a class="top-back" href="/">Wróć na stronę główną</a>
     <button class="theme" type="button" aria-label="Włącz tryb ciemny"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 16.4A8.5 8.5 0 0 1 7.6 4.5 8.5 8.5 0 1 0 19.5 16.4Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1"/></svg></button>
+    <a class="lang" href="https://whir.uk/privacy" hreflang="en" lang="en" aria-label="Switch to English">EN</a>
   </header>
 
   <main class="doc" id="tresc" tabindex="-1">
@@ -53,7 +54,7 @@
       <section>
         <p>Administratorem danych jest Dominik Machowiak, e-mail: <a href="mailto:info@whir.pl">info@whir.pl</a>.</p>
         <p>Jeśli do nas napiszesz, Twój adres e-mail i&nbsp;treść wiadomości wykorzystamy tylko po to, żeby odpowiedzieć (art.&nbsp;6 ust.&nbsp;1 lit.&nbsp;f&nbsp;RODO). Nie przekazujemy ich osobom trzecim, a&nbsp;gdy rozmowa się skończy, usuwamy je.</p>
-        <p>Strona działa na serwerach Cloudflare. Cloudflare przetwarza adresy IP odwiedzających, żeby wyświetlić stronę i&nbsp;chronić ją przed atakami. My ich nie zapisujemy ani nie wykorzystujemy.</p>
+        <p>Strona działa na serwerach Cloudflare. Cloudflare przetwarza adresy IP odwiedzających, żeby wyświetlić stronę i&nbsp;chronić ją przed atakami. Po adresie rozpoznaje też kraj: osobom z&nbsp;Wielkiej Brytanii i&nbsp;Irlandii, które mają przeglądarkę ustawioną na angielski, pokazujemy wersję angielską. Adresów IP nie zapisujemy.</p>
         <p>Masz prawo dostępu do swoich danych, ich poprawienia lub usunięcia oraz prawo skargi do Prezesa UODO.</p>
         <p>Strona nie używa plików cookie ani narzędzi analitycznych. W&nbsp;Twojej przeglądarce zapisuje tylko wybrany tryb (jasny albo ciemny).</p>
       </section>

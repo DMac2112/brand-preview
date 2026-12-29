@@ -1,5 +1,6 @@
 {
   "name": "whir-pl",
+  "main": "./whir-worker.js",
   "compatibility_date": "2026-11-28",
   "workers_dev": false,
   "preview_urls": false,
@@ -7,5 +8,10 @@
     { "pattern": "whir.pl", "custom_domain": true },
     { "pattern": "www.whir.pl", "custom_domain": true }
   ],
-  "assets": { "directory": "./whir", "not_found_handling": "404-page" }
+  "assets": {
+    "directory": "./whir",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/", "/strony-internetowe", "/realizacje/*", "/polityka-prywatnosci"]
+  }
 }

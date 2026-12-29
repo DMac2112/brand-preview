@@ -19,6 +19,9 @@
     try { localStorage.setItem('dm-theme', root.dataset.theme); } catch (e) {}
     syncTheme();
   });
+  // The English site is another address and cannot see the saved choice, so a dark page takes it along.
+  var lang = document.querySelector('.lang');
+  if (lang) lang.addEventListener('click', function () { lang.hash = root.dataset.theme === 'dark' ? 'dark' : ''; });
   // Back and Forward bring the page back as it was left, and the theme may be changed in another tab: take the latest choice.
   function savedTheme() {
     try { root.dataset.theme = localStorage.getItem('dm-theme') === 'dark' ? 'dark' : 'light'; } catch (x) {}
